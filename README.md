@@ -1,132 +1,185 @@
-# 🎅 Secret Santa
+<p align="center">
+  <img src="docs/images/hero.jpg" alt="Secret Santa app: participant pages showing the greeting, the gift unwrapping and the revealed match" width="100%">
+</p>
 
-A small, secure Secret Santa app for an office team. **Next.js 16 (App Router, TypeScript)** · **Supabase Postgres** · **Vercel**.
+<h1 align="center">🎅 Secret Santa</h1>
 
-- The organiser creates an event, adds names, clicks **Generate Pairs** and copies each person's secret link into Teams.
-- Each person opens their link, fills a wishlist (up to 5 items) and clicks **Reveal** to see who they're gifting, along with that person's wishlist and Amazon.in / Flipkart / Myntra search links capped at the budget.
-- No logins, no emails, no phone numbers. No third-party scripts, fonts or CDNs, so it works behind corporate proxies.
-- Festive UI: twinkling garland, layered snowfall, a gift box that shakes, pops its lid and lifts out a name card, plus confetti. A progress tracker, a countdown to the exchange, and a **Hide name** button for nosy office neighbours. Everything calms down for `prefers-reduced-motion`.
+<p align="center">
+  <b>A festive, secure Secret Santa web app for office teams, friends and families.</b><br>
+  Draw names fairly, send each person a private link, collect wishlists and reveal matches with a gift-unwrapping animation.
+</p>
 
----
+<p align="center">
+  <a href="https://github.com/Abhi-tech-geek/ChristmasWebsite/actions/workflows/ci.yml"><img src="https://github.com/Abhi-tech-geek/ChristmasWebsite/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e0a92e" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase Postgres">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript">
+</p>
 
-## How it works
-
-### Pages
-| Route | Who | What |
-|---|---|---|
-| `/admin` | Organiser | Password login, list of events, create an event |
-| `/admin/events/[id]` | Organiser | Add/remove names, generate/regenerate/reset pairs, copy links, regenerate one link, status table, danger zone |
-| `/s/[token]` | Participant | Greeting, wishlist editor, reveal animation, match + wishlist + shopping links |
-
-### Database schema (`supabase/migrations/0001_init.sql`)
-
-```
-events            id, name, budget_inr, exchange_date, pairs_generated_at, created_at
-participants      id, event_id → events, name, token_hash (SHA-256, unique), token_encrypted (AES-GCM),
-                  opened_at, revealed_at, wishlist_updated_at, created_at
-wishlist_items    id, participant_id → participants, position (0–4 ⇒ max 5), title, note, url (http/https only)
-assignments       event_id → events, giver_id (PK) → participants, receiver_id (UNIQUE) → participants,
-                  CHECK giver_id <> receiver_id
-rate_limits       key (PK), count, window_start
-```
-
-Postgres functions (callable only by `service_role`): `replace_assignments` and `reset_assignments` (atomic draw/reset, which also clears reveals), `replace_wishlist` (atomic save), and `rate_limit_hit` (fixed-window limiter).
-
-### Assignment: Sattolo's algorithm
-`src/lib/assignment.ts` builds a **single random cycle** over all participants using `crypto.randomInt`. Because everyone sits in one cycle of length *n*:
-- nobody draws themselves,
-- everyone gives exactly once and receives exactly once,
-- there are no mutual pairs (A→B and B→A) when *n* ≥ 3.
-
-It needs at least 3 people, runs only on the server, and the result is stored in `assignments`. The participant API returns **only that participant's receiver**. The full list is never sent to a browser, except through the admin danger zone after the password is entered again.
-
-### Security
-- **All DB access is server-side** with the Supabase service-role key (`import "server-only"` guards). RLS is enabled and forced on every table with **no policies**, and all grants are revoked from `anon`/`authenticated`, so the public API exposes nothing even if the anon key leaks.
-- **Secret links** use 32 random bytes from the OS CSPRNG (43-char base64url). The DB stores the **SHA-256 hash** for lookups. So the admin can copy links again, it also stores an AES-256-GCM ciphertext encrypted with a key derived from `APP_SECRET`, which exists only in Vercel. A DB dump alone does not reveal any link.
-- **Rate limiting** is Postgres-backed, so it works across serverless instances:
-  - token route: 60 requests/min per IP, plus 10 unknown-token attempts per 15 min per IP
-  - admin password: 5 failures per 15 min per IP, 50 per hour globally
-- **Admin session**: an HMAC-signed, `HttpOnly`, `Secure`, `SameSite=Strict` cookie (`__Host-` prefix) that lasts 8 hours. Changing `ADMIN_PASSWORD` or `APP_SECRET` logs everyone out. Password checks are constant-time.
-- **Input handling**: text is normalised, control/bidi characters and `<>` are stripped, and lengths are capped. URLs must be absolute `http(s)` with no credentials, and are checked in the app, the DB (CHECK constraint) and again at render. All external links use `target="_blank" rel="noopener noreferrer nofollow"`.
-- **Headers**: a per-request nonce CSP (`script-src 'nonce-…' 'strict-dynamic'`, `frame-ancestors 'none'`, `connect-src 'self'`), `X-Frame-Options: DENY`, **`Referrer-Policy: no-referrer`** (tokens never leak to shops), HSTS, `nosniff`, a locked-down Permissions-Policy, and `Cache-Control: no-store` on `/s` and `/admin`.
-- **No indexing**: `<meta name="robots" content="noindex,nofollow">`, an `X-Robots-Tag` header, and a `robots.txt` that disallows everything.
-- **Link previews**: Teams unfurls links. "Opened link" is recorded by a call from the browser after the page loads, so preview bots don't flip it to yes.
+<p align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAbhi-tech-geek%2FChristmasWebsite&env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,ADMIN_PASSWORD,APP_SECRET&envDescription=Your%20Supabase%20URL%20and%20service-role%20key%2C%20an%20admin%20password%2C%20and%20a%20random%20APP_SECRET%20of%2032%2B%20characters.&envLink=https%3A%2F%2Fgithub.com%2FAbhi-tech-geek%2FChristmasWebsite%23setup&project-name=secret-santa&repository-name=secret-santa"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+</p>
 
 ---
+
+## Why this one?
+
+- **No sign-ups.** People get a personal link on Teams, Slack or WhatsApp and that's it. No emails or phone numbers are collected.
+- **Fair and private draw.** Nobody gets themselves, there are no A↔B swaps, and even the organiser doesn't see who got whom.
+- **Wishlists that help.** Every wish comes with Amazon.in, Flipkart and Myntra search links capped at your ₹ budget.
+- **Free to run.** It fits comfortably in the free tiers of Supabase and Vercel.
+- **Corporate-network friendly.** No third-party scripts, fonts, CDNs or analytics.
+
+## See it in action
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/reveal.gif" alt="Animation: the gift box shakes, the lid flies off, confetti bursts and a card shows the match name" width="260"><br><sub><b>Unwrap your match</b></sub></td>
+    <td align="center" width="33%"><img src="docs/images/match.jpg" alt="Revealed match with the receiver's wishlist and budget-filtered store links" width="260"><br><sub><b>Their wishlist + shopping links</b></sub></td>
+    <td align="center" width="33%"><img src="docs/images/wishlist.jpg" alt="Wishlist editor with title, note and product link fields" width="260"><br><sub><b>Add up to 5 wishes</b></sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/admin.jpg" alt="Organiser dashboard with draw controls, progress stats and a participant list with copy-link buttons" width="720"><br>
+  <sub><b>Organiser dashboard: draw names, copy links, track progress</b></sub>
+</p>
+
+## Features
+
+**For participants**
+- A personal greeting, a countdown to the exchange and a progress tracker
+- Wishlist of up to 5 items, each with a title, an optional note and an optional product link, editable anytime
+- A big reveal: the gift box shakes, the lid pops, light rays and confetti fly, and a name card rises out
+- After the reveal: the receiver's wishlist with store search links within budget, or gift ideas if their list is still empty
+- The reveal is remembered, and a **Hide name** button keeps it safe from office neighbours
+
+**For the organiser**
+- Password-protected admin with multiple events (name, ₹ budget, exchange date)
+- Add names in bulk, draw pairs in one click, regenerate or reset any time
+- Copy one person's link or **all links at once**
+- Live status: opened link, wishlist filled, revealed. **Who got whom stays hidden**, except in a password-protected danger zone.
+- **New link** for a person whose link leaked. The old one stops working instantly.
+
+**Under the hood**
+- Pairing uses Sattolo's algorithm, which forms one random cycle, with a cryptographically secure RNG. It's tested over 10,000 runs.
+- Secret links are stored hashed, every table has Row Level Security on, and requests are rate limited
+- Strict Content Security Policy, `no-referrer`, `noindex`
+- Mobile-first, keyboard accessible, and respects `prefers-reduced-motion`
 
 ## Setup
 
-### 1. Create a Supabase project
-1. Go to <https://supabase.com> → **New project**. The Mumbai (`ap-south-1`) region is closest for an Indian team.
-2. Wait for it to finish provisioning.
+You need free accounts on [Supabase](https://supabase.com) and [Vercel](https://vercel.com). It takes about 15 minutes.
 
-### 2. Run the migration
-1. In the Supabase dashboard open **SQL Editor** → **New query**.
-2. Paste the entire contents of `supabase/migrations/0001_init.sql` and click **Run**. You should see "Success. No rows returned".
-3. Optional check: **Table Editor** should list `events`, `participants`, `wishlist_items`, `assignments` and `rate_limits`, each marked "RLS enabled".
+### 1. Create the database
+1. In Supabase, click **New project**. For India, pick the Mumbai region.
+2. When it's ready, open **SQL Editor → New query**.
+3. Paste all of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and click **Run**.
+4. Open **Project Settings → API** and copy the **Project URL** and the **service_role** secret key (or the newer `sb_secret_…` key).
 
-> With the Supabase CLI instead: `supabase link --project-ref <ref>` then `supabase db push`.
+> ⚠️ The service-role key bypasses database security. Put it only in Vercel's environment variables. Never commit it or put it in a `NEXT_PUBLIC_` variable.
 
-### 3. Collect your keys
-In **Project Settings → API** (or **API Keys**), copy:
-- **Project URL** → `SUPABASE_URL`
-- **service_role** secret key (or the new `sb_secret_…` key) → `SUPABASE_SERVICE_ROLE_KEY`
+### 2. Deploy
+Click **Deploy with Vercel** above (or import your fork at [vercel.com/new](https://vercel.com/new)) and fill in:
 
-⚠️ The service-role key bypasses RLS. Put it only in server env vars, never in a `NEXT_PUBLIC_*` variable, and never commit it.
+| Variable | What to put |
+|---|---|
+| `SUPABASE_URL` | Project URL from step 1 |
+| `SUPABASE_SERVICE_ROLE_KEY` | service-role / secret key from step 1 |
+| `ADMIN_PASSWORD` | A long passphrase for `/admin` |
+| `APP_SECRET` | 32+ random characters. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` or any password generator. |
 
-### 4. Run locally (optional)
+Then open `https://<your-app>.vercel.app/admin`. 🎉
+
+> Keep `APP_SECRET` the same once your event starts. If it changes, participant links still work, but the admin page can no longer show them, so you'd need to click **New link** for everyone.
+
+### 3. Run locally (optional)
 ```bash
+git clone https://github.com/Abhi-tech-geek/ChristmasWebsite.git
+cd ChristmasWebsite
 npm install
-cp .env.example .env.local     # then fill in the values
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"   # paste as APP_SECRET
-npm run dev                    # http://localhost:3000/admin
-npm test                       # assignment + validation tests
+cp .env.example .env.local   # fill in the four values
+npm run dev                  # http://localhost:3000/admin
+npm run check                # typecheck + tests
 ```
 
-### 5. Deploy to Vercel
-1. Push this repo to GitHub.
-2. In <https://vercel.com/new>, import the repo. The framework is detected as Next.js, so keep the default build settings.
-3. Under **Environment Variables**, add these four for Production (and Preview if you use it):
+## Running your exchange
 
-   | Name | Value |
-   |---|---|
-   | `SUPABASE_URL` | your project URL |
-   | `SUPABASE_SERVICE_ROLE_KEY` | service-role / secret key |
-   | `ADMIN_PASSWORD` | a long passphrase |
-   | `APP_SECRET` | 32+ random chars (command above) |
-4. Click **Deploy**, then open `https://<your-app>.vercel.app/admin`.
+1. Go to `/admin`, log in and click **Create event**.
+2. Paste everyone's names, one per line.
+3. Click **🎲 Generate Pairs** (you need at least 3 people).
+4. Send each person **only their own link** using **Copy link**, or grab them all with **📋 Copy all links**.
+5. Watch the progress bars: opened, wishlist, revealed.
+6. Something wrong? **New link** re-issues one person's link, **Regenerate pairs** redraws everyone, and **Reset pairs** clears the draw so you can edit the list.
 
-> Keep `APP_SECRET` stable. If you change it, existing links can't be shown in the admin any more (they still work for participants). Use **New link** for each person to re-issue them.
+## How it works
 
-### 6. Run your exchange
-1. `/admin` → log in → **Create event** (name, budget in ₹, date).
-2. Paste names, one per line → **Add participants**.
-3. **🎲 Generate Pairs** (needs 3 or more people).
-4. Click **Copy link** for each person and send it to them privately on Teams.
-5. Or click **📋 Copy all links** to copy every "Name: link" line at once (handy for keeping your own list).
-6. Watch the status columns fill in: opened, wishlist, revealed.
-7. If a link leaks, click **New link** for that person. The old link stops working immediately.
-8. **Regenerate pairs** redraws everyone (people who already revealed will see their new match next time). **Reset pairs** clears the draw so you can edit the list.
+### The draw
+`src/lib/assignment.ts` arranges everyone into **one random cycle** using [Sattolo's algorithm](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle#Sattolo's_algorithm) and `crypto.randomInt`. Because the cycle includes everyone:
+- nobody draws themselves,
+- everyone gives exactly once and receives exactly once,
+- there are no mutual pairs (A→B and B→A) with 3 or more people.
 
----
+The draw runs only on the server. A participant's page receives **only their own match**, never the full list.
 
-## Notes & limits
-- Shopping links: Amazon.in and Flipkart are filtered by price in the URL. Myntra has no URL price filter, so its links are sorted by lowest price instead.
-- The organiser technically holds every link, so they could open someone's page and see their match. That's inherent to "admin distributes links". The app just avoids showing pairs by default.
-- Opening a link in the admin's own browser marks it as "opened".
-
-## Project layout
+### Database
 ```
-supabase/migrations/0001_init.sql   schema, RLS lockdown, RPC functions
-src/proxy.ts                        per-request CSP nonce
-next.config.ts                      static security headers
-src/lib/assignment.ts               Sattolo cycle (pure, unit-tested)
-src/lib/validation.ts               sanitising & validation (shared)
-src/lib/shopping.ts                 store links, gift ideas, ₹ formatting
-src/lib/server/*                    env, Supabase client, crypto, auth, rate limits, data access
-src/app/admin/**                    admin UI + server actions
-src/app/s/[token]/**                participant UI + server actions
-src/components/                     snow, garland, confetti, toast, countdown, wishlist item
-src/fonts/                          self-hosted Fraunces + Nunito (SIL OFL), served from /_next
-tests/                              vitest suites (10,000-run assignment checks)
+events          id, name, budget_inr, exchange_date, pairs_generated_at
+participants    id, event_id, name, token_hash (SHA-256), token_encrypted (AES-256-GCM),
+                opened_at, revealed_at, wishlist_updated_at
+wishlist_items  participant_id, position 0–4 (max 5), title, note, url (http/https only)
+assignments     event_id, giver_id (unique), receiver_id (unique), CHECK giver ≠ receiver
+rate_limits     key, count, window_start
 ```
+Draws, resets and wishlist saves each run as a single Postgres function (one transaction).
+
+### Security
+| Area | What it does |
+|---|---|
+| Database | Every query runs on the server with the service-role key. RLS is enabled and forced with **no policies**, and grants are revoked from `anon`/`authenticated`. |
+| Secret links | 32 random bytes (43 characters). The DB stores the SHA-256 hash for lookup, plus an AES-GCM copy keyed from `APP_SECRET` so the admin can copy links again. A database dump alone reveals no links. |
+| Brute force | Postgres-backed rate limits: 60 page requests/min and 10 wrong links per 15 min per IP; 5 wrong admin passwords per 15 min per IP and 50/hour overall. |
+| Admin session | HMAC-signed `__Host-` cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, valid 8 hours. Password checks are constant-time. |
+| Input | Text is sanitised and length-capped. Links must be http(s), checked in the app, the database and at render, and open with `rel="noopener noreferrer"`. |
+| Headers | Nonce-based CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS, `no-store` on private pages. |
+| Privacy | `noindex` meta, `X-Robots-Tag` and a disallow-all `robots.txt`. No analytics. Link previews (e.g. Teams unfurling) don't count as "opened". |
+
+Found a problem? See [SECURITY.md](SECURITY.md).
+
+## FAQ
+
+**Can the organiser cheat?** The organiser holds every link, so they *could* open someone's page. The app never shows pairs by default, and viewing them needs the password again. For a fully blind draw, ask someone who isn't playing to run the admin.
+
+**Can I use it for friends or family instead of an office?** Yes. Share the links on WhatsApp or anywhere else. The ₹ budget is just a number, so any currency works in practice, though the store links target Indian shops.
+
+**Does it cost anything?** A small group fits well within Supabase's and Vercel's free plans.
+
+**Why don't Myntra links filter by price?** Myntra doesn't support a price filter in the URL, so those links are sorted by lowest price instead. Amazon.in and Flipkart links are filtered to your budget.
+
+**Can I run several exchanges?** Yes. Create as many events as you like from the same admin.
+
+## Project structure
+```
+supabase/migrations/   schema, RLS lockdown, transactional functions
+src/proxy.ts           per-request CSP nonce
+src/lib/assignment.ts  Sattolo draw (pure, unit-tested)
+src/lib/validation.ts  sanitising and validation
+src/lib/shopping.ts    store links, gift ideas, ₹ formatting
+src/lib/server/        Supabase client, crypto, auth, rate limits, data access
+src/app/admin/         organiser pages and server actions
+src/app/s/[token]/     participant page, wishlist, reveal
+src/components/        snow, garland, confetti, toast, countdown
+src/fonts/             self-hosted Fraunces and Nunito (SIL OFL)
+tests/                 Vitest suites
+```
+
+**Built with** Next.js 16 (App Router), React 19, TypeScript, Supabase Postgres and Vitest. There's no UI framework: just hand-written CSS and a little canvas.
+
+## Contributing
+Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+[MIT](LICENSE). Use it, fork it and run it for your team. Fonts are under the SIL Open Font License (see `src/fonts/`).
+
+<p align="center">Made with 🎄 · If this made your office exchange easier, a ⭐ helps others find it.</p>
