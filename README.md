@@ -102,9 +102,10 @@ npm test                       # assignment + validation tests
 2. Paste names, one per line → **Add participants**.
 3. **🎲 Generate Pairs** (needs 3 or more people).
 4. Click **Copy link** for each person and send it to them privately on Teams.
-5. Watch the status columns fill in: opened, wishlist, revealed.
-6. If a link leaks, click **New link** for that person. The old link stops working immediately.
-7. **Regenerate pairs** redraws everyone (people who already revealed will see their new match next time). **Reset pairs** clears the draw so you can edit the list.
+5. Or click **📋 Copy all links** to copy every "Name: link" line at once (handy for keeping your own list).
+6. Watch the status columns fill in: opened, wishlist, revealed.
+7. If a link leaks, click **New link** for that person. The old link stops working immediately.
+8. **Regenerate pairs** redraws everyone (people who already revealed will see their new match next time). **Reset pairs** clears the draw so you can edit the list.
 
 ---
 
