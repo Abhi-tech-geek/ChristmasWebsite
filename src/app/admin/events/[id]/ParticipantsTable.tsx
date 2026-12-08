@@ -14,6 +14,8 @@ export default function ParticipantsTable({ eventId, drawn, participants }: {
   const [copied, setCopied] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [allCopied, setAllCopied] = useState(false);
+  const [manualCopy, setManualCopy] = useState<string | null>(null);
 
   if (!participants.length) return <p className="muted">No participants yet.</p>;
 
@@ -31,6 +33,28 @@ export default function ParticipantsTable({ eventId, drawn, participants }: {
     setTimeout(() => setCopied((c) => (c === p.id ? null : c)), 2000);
   };
 
+  /** Copies "Name: link" for everyone, one per line, ready to paste into Teams or a notes file. */
+  const copyAll = async () => {
+    const withLinks = participants.filter((p) => p.token);
+    const missing = participants.length - withLinks.length;
+    const text = withLinks.map((p) => `${p.name}: ${linkFor(p.token!)}`).join("\n");
+    setManualCopy(null);
+    try {
+      await navigator.clipboard.writeText(text);
+      setAllCopied(true);
+      setTimeout(() => setAllCopied(false), 2500);
+      setFeedback({
+        ok: missing === 0,
+        text: missing === 0
+          ? `Copied ${withLinks.length} links. Send each person only their own link.`
+          : `Copied ${withLinks.length} links. ${missing} link(s) couldn't be read, use "New link" for them.`,
+      });
+    } catch {
+      // Clipboard blocked (e.g. browser policy): show the text so it can be copied by hand.
+      setManualCopy(text);
+    }
+  };
+
   const run = (fn: () => Promise<{ ok: boolean; error?: string; message?: string } | null>) =>
     startTransition(async () => {
       const res = await fn();
@@ -39,6 +63,18 @@ export default function ParticipantsTable({ eventId, drawn, participants }: {
 
   return (
     <>
+      <div className="row" style={{ justifyContent: "flex-end", margin: "8px 0" }}>
+        <button type="button" className="btn gold small" onClick={copyAll} aria-label="Copy all participant names with their secret links">
+          {allCopied ? "Copied all ✔" : "📋 Copy all links"}
+        </button>
+      </div>
+      {manualCopy !== null && (
+        <div className="field">
+          <label htmlFor="all-links">Clipboard is blocked. Select all and copy:</label>
+          <textarea id="all-links" readOnly rows={Math.min(12, participants.length + 1)} value={manualCopy}
+            onFocus={(e) => e.currentTarget.select()} autoFocus />
+        </div>
+      )}
       {feedback && <div className={`alert ${feedback.ok ? "ok" : "error"}`} role="status">{feedback.text}</div>}
       <div className="table-wrap">
         <table>
