@@ -5,6 +5,7 @@ A small, secure Secret Santa app for an office team. **Next.js 16 (App Router, T
 - The organiser creates an event, adds names, clicks **Generate Pairs** and copies each person's secret link into Teams.
 - Each person opens their link, fills a wishlist (up to 5 items) and clicks **Reveal** to see who they're gifting, along with that person's wishlist and Amazon.in / Flipkart / Myntra search links capped at the budget.
 - No logins, no emails, no phone numbers. No third-party scripts, fonts or CDNs, so it works behind corporate proxies.
+- Festive UI: twinkling garland, layered snowfall, a gift box that shakes, pops its lid and lifts out a name card, plus confetti. A progress tracker, a countdown to the exchange, and a **Hide name** button for nosy office neighbours. Everything calms down for `prefers-reduced-motion`.
 
 ---
 
@@ -125,6 +126,7 @@ src/lib/shopping.ts                 store links, gift ideas, ₹ formatting
 src/lib/server/*                    env, Supabase client, crypto, auth, rate limits, data access
 src/app/admin/**                    admin UI + server actions
 src/app/s/[token]/**                participant UI + server actions
-src/components/                     snow canvas, confetti, wishlist item
+src/components/                     snow, garland, confetti, toast, countdown, wishlist item
+src/fonts/                          self-hosted Fraunces + Nunito (SIL OFL), served from /_next
 tests/                              vitest suites (10,000-run assignment checks)
 ```

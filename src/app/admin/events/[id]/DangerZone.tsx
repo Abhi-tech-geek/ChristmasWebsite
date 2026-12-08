@@ -32,7 +32,7 @@ export default function DangerZone({ eventId, drawn, eventName }: { eventId: str
   };
 
   return (
-    <section className="card danger" aria-labelledby="danger-heading">
+    <section className="card danger accent-red" aria-labelledby="danger-heading">
       <h2 id="danger-heading">⚠️ Danger zone</h2>
       <p className="muted small">
         Viewing pairs spoils the surprise for you as the organiser. Only do this if something went wrong.

@@ -16,7 +16,14 @@ export default function Snow() {
 
     let w = 0, h = 0, raf = 0, last = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    type Flake = { x: number; y: number; r: number; s: number; drift: number; phase: number };
+    type Flake = { x: number; y: number; r: number; s: number; drift: number; phase: number; layer: number };
+    // Three depth layers: far (small, slow, faint) to near (big, fast, bright).
+    const LAYERS = [
+      { r: [0.6, 1.3], s: [12, 24], alpha: 0.45, share: 0.5 },
+      { r: [1.2, 2.2], s: [24, 42], alpha: 0.7, share: 0.35 },
+      { r: [2.2, 3.6], s: [42, 70], alpha: 0.9, share: 0.15 },
+    ];
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
     let flakes: Flake[] = [];
 
     const resize = () => {
@@ -25,24 +32,28 @@ export default function Snow() {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(90, (w * h) / 16000));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 2.4,
-        s: 18 + Math.random() * 40,
-        drift: 6 + Math.random() * 14,
-        phase: Math.random() * Math.PI * 2,
-      }));
+      const count = Math.round(Math.min(130, (w * h) / 11000));
+      flakes = [];
+      LAYERS.forEach((L, layer) => {
+        for (let i = 0; i < Math.round(count * L.share); i++) {
+          flakes.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: rand(L.r[0], L.r[1]), s: rand(L.s[0], L.s[1]),
+            drift: rand(6, 18) * (layer + 1) * 0.6, phase: Math.random() * Math.PI * 2, layer,
+          });
+        }
+      });
     };
 
     const tick = (t: number) => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0);
       last = t;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (let layer = 0; layer < LAYERS.length; layer++) {
+      ctx.fillStyle = `rgba(255,255,255,${LAYERS[layer].alpha})`;
       ctx.beginPath();
       for (const f of flakes) {
+        if (f.layer !== layer) continue;
         f.y += f.s * dt;
         f.phase += dt;
         f.x += Math.sin(f.phase) * f.drift * dt;
@@ -53,6 +64,7 @@ export default function Snow() {
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       }
       ctx.fill();
+      }
       raf = requestAnimationFrame(tick);
     };
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/server/auth";
 import { listEvents } from "@/lib/server/data";
 import { formatInr } from "@/lib/shopping";
+import Holly from "@/components/Holly";
 import LoginForm from "./LoginForm";
 import EventForm from "./EventForm";
 import { logoutAction } from "./actions";
@@ -12,16 +13,18 @@ export const metadata: Metadata = { title: "Secret Santa Admin" };
 export default async function AdminPage() {
   if (!(await isAdmin())) {
     return (
-      <>
+      <div className="login-wrap">
         <header className="hero">
-          <span className="ornament" aria-hidden="true">🔐</span>
+          <span className="ornament" aria-hidden="true">🎄</span>
+          <div className="eyebrow">Organiser only</div>
           <h1>Santa&apos;s Workshop</h1>
-          <p className="sub">Organiser login</p>
         </header>
-        <div className="card" style={{ maxWidth: 440, margin: "0 auto" }}>
+        <div className="card accent-gold">
+          <Holly />
+          <span className="lock" aria-hidden="true">🔐</span>
           <LoginForm />
         </div>
-      </>
+      </div>
     );
   }
 
@@ -29,31 +32,38 @@ export default async function AdminPage() {
 
   return (
     <>
+      <div className="admin-top">
+        <span className="pill glass gold">🧝 Organiser</span>
+        <form action={logoutAction}>
+          <button type="submit" className="btn ghost light small">Log out</button>
+        </form>
+      </div>
       <header className="hero">
         <span className="ornament" aria-hidden="true">🎄</span>
         <h1>Santa&apos;s Workshop</h1>
-        <form action={logoutAction}>
-          <button type="submit" className="btn gold small">Log out</button>
-        </form>
+        <p className="sub">Create an event, add your team, draw names, send links.</p>
       </header>
 
-      <section className="card" aria-labelledby="events-heading">
+      <section className="card accent-green" aria-labelledby="events-heading">
         <h2 id="events-heading">Your events</h2>
         {events.length === 0 ? (
-          <p className="muted">No events yet. Create your first one below.</p>
+          <div className="empty-state">
+            <span className="emoji" aria-hidden="true">🎁</span>
+            <p className="muted">No events yet. Create your first one below.</p>
+          </div>
         ) : (
-          <ul className="events-list">
+          <ul className="events-list stagger">
             {events.map((e) => (
               <li key={e.id}>
                 <Link href={`/admin/events/${e.id}`}>
                   <div className="row between">
-                    <strong>{e.name}</strong>
+                    <span className="name">{e.name}</span>
                     <span className={`pill ${e.pairs_generated_at ? "" : "gold"}`}>
-                      {e.pairs_generated_at ? "Pairs drawn" : "Not drawn yet"}
+                      {e.pairs_generated_at ? "✓ Pairs drawn" : "Not drawn yet"}
                     </span>
                   </div>
-                  <div className="muted small">
-                    {formatInr(e.budget_inr)} · {e.exchange_date} · {e.participant_count} participant{e.participant_count === 1 ? "" : "s"}
+                  <div className="muted small" style={{ marginTop: 4 }}>
+                    💰 {formatInr(e.budget_inr)} · 📅 {e.exchange_date} · 👥 {e.participant_count} participant{e.participant_count === 1 ? "" : "s"}
                   </div>
                 </Link>
               </li>
@@ -62,8 +72,9 @@ export default async function AdminPage() {
         )}
       </section>
 
-      <section className="card gold" aria-labelledby="new-heading">
-        <h2 id="new-heading">Create an event</h2>
+      <section className="card accent-gold" aria-labelledby="new-heading">
+        <Holly />
+        <h2 id="new-heading">✨ Create an event</h2>
         <EventForm />
       </section>
     </>

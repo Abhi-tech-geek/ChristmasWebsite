@@ -2,13 +2,24 @@
 
 import { useState, useTransition } from "react";
 import { generatePairsAction, resetPairsAction, type ActionState } from "../../actions";
+import { burstConfetti } from "@/components/confetti";
+import { useToast } from "@/components/Toast";
 
 export default function PairControls({ eventId, drawn, count, min }: {
   eventId: string; drawn: boolean; count: number; min: number;
 }) {
   const [state, setState] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
-  const run = (fn: () => Promise<ActionState>) => startTransition(async () => setState(await fn()));
+  const toast = useToast();
+  const run = (fn: () => Promise<ActionState>, celebrate = false) =>
+    startTransition(async () => {
+      const res = await fn();
+      setState(res?.ok ? null : res);
+      if (res?.ok) {
+        toast(res.message ?? "Done.");
+        if (celebrate) burstConfetti();
+      }
+    });
 
   return (
     <div>
@@ -19,8 +30,8 @@ export default function PairControls({ eventId, drawn, count, min }: {
             and there are no swaps (A→B and B→A).
           </p>
           {count < min && <div className="alert info">Add at least {min} participants to draw names ({count} so far).</div>}
-          <button type="button" className="btn red" disabled={pending || count < min}
-            onClick={() => run(() => generatePairsAction(eventId))}>
+          <button type="button" className={`btn red big ${pending || count < min ? "" : "shimmer"}`} disabled={pending || count < min}
+            onClick={() => run(() => generatePairsAction(eventId), true)}>
             {pending ? "Drawing…" : "🎲 Generate Pairs"}
           </button>
         </>
@@ -31,7 +42,7 @@ export default function PairControls({ eventId, drawn, count, min }: {
             <button type="button" className="btn ghost" disabled={pending}
               onClick={() => {
                 if (confirm("Regenerate all pairs? Everyone gets a new match and anyone who already revealed will need to reveal again.")) {
-                  run(() => generatePairsAction(eventId));
+                  run(() => generatePairsAction(eventId), true);
                 }
               }}>
               🔄 Regenerate pairs
@@ -47,8 +58,7 @@ export default function PairControls({ eventId, drawn, count, min }: {
           </div>
         </>
       )}
-      {state?.error && <div className="alert error" role="alert">{state.error}</div>}
-      {state?.ok && state.message && <div className="alert ok" role="status">{state.message}</div>}
+      {state?.error && <div className="alert error" role="alert"><span aria-hidden="true">⚠️</span><span>{state.error}</span></div>}
     </div>
   );
 }
