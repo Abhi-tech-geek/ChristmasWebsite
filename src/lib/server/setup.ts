@@ -1,0 +1,29 @@
+import "server-only";
+import { checkEnv, type EnvCheck } from "../setupCheck";
+import { db } from "./db";
+
+export type DbStatus = "ok" | "missing_tables" | "bad_key" | "unreachable" | "skipped";
+export type SetupStatus = { ready: boolean; env: EnvCheck[]; db: DbStatus };
+
+/** Used by /admin to guide first-time setup. Never exposes setting values. */
+export async function getSetupStatus(): Promise<SetupStatus> {
+  const env = checkEnv(process.env);
+  if (env.some((e) => !e.ok)) return { ready: false, env, db: "skipped" };
+
+  let status: DbStatus = "ok";
+  try {
+    const { error, status: http } = await db().from("rate_limits").select("key").limit(1);
+    // Note: a HEAD request would hide a 404 (missing table), so use a tiny GET.
+    if (error || http >= 400) {
+      const code = error?.code ?? "";
+      if (code === "PGRST205" || code === "42P01" || http === 404) status = "missing_tables";
+      else if (code === "42501" || http === 401 || http === 403 || /api key|jwt/i.test(error?.message ?? "")) status = "bad_key";
+      else status = "unreachable";
+      console.error("setup check:", code, http, error?.message);
+    }
+  } catch (e) {
+    console.error("setup check failed", e);
+    status = "unreachable";
+  }
+  return { ready: status === "ok", env, db: status };
+}
