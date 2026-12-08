@@ -18,7 +18,13 @@
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAbhi-tech-geek%2FChristmasWebsite&env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,ADMIN_PASSWORD,APP_SECRET&envDescription=Your%20Supabase%20URL%20and%20service-role%20key%2C%20an%20admin%20password%2C%20and%20a%20random%20APP_SECRET%20of%2032%2B%20characters.&envLink=https%3A%2F%2Fgithub.com%2FAbhi-tech-geek%2FChristmasWebsite%23setup&project-name=secret-santa&repository-name=secret-santa"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAbhi-tech-geek%2FChristmasWebsite&env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,ADMIN_PASSWORD,APP_SECRET&envDescription=Your%20Supabase%20URL%20and%20service-role%20key%2C%20an%20admin%20password%2C%20and%20a%20random%20APP_SECRET%20of%2032%2B%20characters.&envLink=https%3A%2F%2Fgithub.com%2FAbhi-tech-geek%2FChristmasWebsite%2Fblob%2Fmain%2Fdocs%2FSETUP_GUIDE.md&project-name=secret-santa&repository-name=secret-santa"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+</p>
+
+<p align="center">
+  <b>📖 <a href="docs/SETUP_GUIDE.md">Setup guide</a></b> (no coding, ~15 min) ·
+  <b><a href="docs/SETUP_GUIDE.hi.md">Hinglish guide</a></b> ·
+  <b>🎅 <a href="docs/ORGANISER_GUIDE.md">Organiser guide</a></b> (with ready-to-send messages)
 </p>
 
 ---
@@ -70,31 +76,22 @@
 
 ## Setup
 
-You need free accounts on [Supabase](https://supabase.com) and [Vercel](https://vercel.com). It takes about 15 minutes.
+**New to this? Follow the [step-by-step setup guide](docs/SETUP_GUIDE.md)** ([Hinglish](docs/SETUP_GUIDE.hi.md)). No coding needed. In short:
 
-### 1. Create the database
-1. In Supabase, click **New project**. For India, pick the Mumbai region.
-2. When it's ready, open **SQL Editor → New query**.
-3. Paste all of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and click **Run**.
-4. Open **Project Settings → API** and copy the **Project URL** and the **service_role** secret key (or the newer `sb_secret_…` key).
+1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) in its **SQL Editor**.
+2. **Website:** click **Deploy with Vercel** above and fill in four variables:
 
-> ⚠️ The service-role key bypasses database security. Put it only in Vercel's environment variables. Never commit it or put it in a `NEXT_PUBLIC_` variable.
+   | Variable | What to put |
+   |---|---|
+   | `SUPABASE_URL` | Supabase → Project Settings → Data API → Project URL |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → secret key (`sb_secret_…`) or the legacy `service_role` key |
+   | `ADMIN_PASSWORD` | A long passphrase for `/admin` |
+   | `APP_SECRET` | 32+ random characters. The setup page can generate one for you. |
+3. **Open `/admin`.** If anything is missing or wrong, a **Finish setting up** checklist tells you exactly what to fix (settings, wrong key, database not created, paused project). It never shows secret values.
 
-### 2. Deploy
-Click **Deploy with Vercel** above (or import your fork at [vercel.com/new](https://vercel.com/new)) and fill in:
+> ⚠️ The service-role key bypasses database security. Keep it only in Vercel's environment variables. Never commit it or put it in a `NEXT_PUBLIC_` variable.
 
-| Variable | What to put |
-|---|---|
-| `SUPABASE_URL` | Project URL from step 1 |
-| `SUPABASE_SERVICE_ROLE_KEY` | service-role / secret key from step 1 |
-| `ADMIN_PASSWORD` | A long passphrase for `/admin` |
-| `APP_SECRET` | 32+ random characters. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` or any password generator. |
-
-Then open `https://<your-app>.vercel.app/admin`. 🎉
-
-> Keep `APP_SECRET` the same once your event starts. If it changes, participant links still work, but the admin page can no longer show them, so you'd need to click **New link** for everyone.
-
-### 3. Run locally (optional)
+### Run locally (for developers)
 ```bash
 git clone https://github.com/Abhi-tech-geek/ChristmasWebsite.git
 cd ChristmasWebsite
@@ -105,6 +102,8 @@ npm run check                # typecheck + tests
 ```
 
 ## Running your exchange
+
+The [Organiser guide](docs/ORGANISER_GUIDE.md) has a suggested timeline and copy-paste messages for Teams, Slack or WhatsApp. The basics:
 
 1. Go to `/admin`, log in and click **Create event**.
 2. Paste everyone's names, one per line.
@@ -153,7 +152,7 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 
 **Can I use it for friends or family instead of an office?** Yes. Share the links on WhatsApp or anywhere else. The ₹ budget is just a number, so any currency works in practice, though the store links target Indian shops.
 
-**Does it cost anything?** A small group fits well within Supabase's and Vercel's free plans.
+**Does it cost anything?** A small group fits well within Supabase's and Vercel's free plans. Free Supabase projects pause after about a week without activity; just open the project to resume it.
 
 **Why don't Myntra links filter by price?** Myntra doesn't support a price filter in the URL, so those links are sorted by lowest price instead. Amazon.in and Flipkart links are filtered to your budget.
 
@@ -172,6 +171,7 @@ src/app/s/[token]/     participant page, wishlist, reveal
 src/components/        snow, garland, confetti, toast, countdown
 src/fonts/             self-hosted Fraunces and Nunito (SIL OFL)
 tests/                 Vitest suites
+docs/                  setup guide (English + Hinglish), organiser guide, images
 ```
 
 **Built with** Next.js 16 (App Router), React 19, TypeScript, Supabase Postgres and Vitest. There's no UI framework: just hand-written CSS and a little canvas.

@@ -1,0 +1,85 @@
+# 🎅 Organiser guide
+
+Your site is online ([setup guide](SETUP_GUIDE.md)). Here's how to run a smooth exchange, with messages you can copy and paste.
+
+## Suggested timeline
+
+| When | What |
+|---|---|
+| **2–3 weeks before** | Create the event, add names, generate pairs, send links |
+| **1 week before** | Check the dashboard and nudge anyone who hasn't opened their link or filled a wishlist |
+| **2–3 days before** | Final reminder |
+| **Exchange day** | 🎁 Unwrap together! |
+
+## Step by step
+
+### 1. Create the event
+Open `/admin`, log in and fill in **Create an event**: a name (e.g. *Team Secret Santa 2026*), the budget in ₹ and the exchange date. Everyone sees these, plus a countdown.
+
+### 2. Add everyone
+Paste names into **Add participants**, one per line (or separated by commas). Use names people will recognise, like "Priya S", if two people share a first name.
+
+### 3. Draw names
+Click **🎲 Generate Pairs** (you need at least 3 people). Everyone gets exactly one person to gift, nobody gets themselves, and there are no swaps (A→B and B→A).
+
+> The participant list locks after the draw. To add someone late, click **Reset pairs**, add them, and generate again. Everyone keeps their link, but people who already revealed will see a **new** match, so tell the group.
+
+### 4. Send the links
+Each person has their own secret link. **Send it privately**, never in a group chat.
+- **🔗 Copy link** copies one person's link.
+- **📋 Copy all links** copies every `Name: link` line, handy for keeping your own list while you send them one by one.
+
+### 5. Keep an eye on progress
+The dashboard shows how many people have **opened their link**, **filled a wishlist** and **revealed their match**. You can't see who got whom: that stays secret, even from you.
+
+### 6. Fix problems
+| Problem | Fix |
+|---|---|
+| Someone shared their link by mistake | **♻️ New link** for that person. The old link stops working immediately; send them the new one. |
+| Someone lost their link | **🔗 Copy link** again and resend it. |
+| Someone joins late or drops out | **Reset pairs** → add/remove → **Generate Pairs**, then tell everyone matches changed. |
+| Something went really wrong and you need to see the pairs | **Danger zone → View all pairs** (needs your password again). This spoils the surprise for you. |
+
+---
+
+## Ready-to-send messages
+
+### 📣 Announcement (group chat)
+```
+🎅 Ho ho ho, team! Secret Santa is ON! 🎄
+
+💰 Budget: ₹___
+📅 Gift exchange: ___
+
+Each of you will get a personal link from me in a private message.
+Open it to:
+  1️⃣ Reveal who you're gifting 🎁
+  2️⃣ Add a wishlist so your Santa knows what you'd love 📝
+
+Keep your match a secret until the big day! 🤫
+```
+
+### 🔗 Personal link (private message to each person)
+```
+Hi ___! 🎄 Here's your personal Secret Santa link:
+<paste link here>
+
+👉 Open it, add up to 5 wishes, and hit "Reveal" to see who you're gifting.
+🤫 This link is only for you, so please don't share it!
+```
+
+### ⏰ Reminder (group chat)
+```
+⏰ Secret Santa reminder! Only ___ days to go 🎁
+If you haven't yet, open your link and add your wishlist.
+It really helps your Santa! Can't find your link? Message me. 🎅
+```
+
+---
+
+## Tips for a great exchange
+- **Wishlists help a lot.** Remind people to add at least two or three ideas with sizes or colours.
+- **Shopping links already respect the budget.** Amazon.in and Flipkart links are filtered by price; Myntra links are sorted from lowest price.
+- **Office snoops?** After revealing, participants can tap **🙈 Hide name** to blur the name on screen.
+- **Want a fully blind draw?** Ask someone who isn't playing to be the organiser.
+- **Running another one?** Create a new event any time. Old events stay in the list until you delete them in the Danger zone.

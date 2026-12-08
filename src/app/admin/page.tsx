@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isAdmin } from "@/lib/server/auth";
+import { getSetupStatus } from "@/lib/server/setup";
+import SetupChecklist from "./SetupChecklist";
 import { listEvents } from "@/lib/server/data";
 import { formatInr } from "@/lib/shopping";
 import Holly from "@/components/Holly";
@@ -11,6 +13,10 @@ import { logoutAction } from "./actions";
 export const metadata: Metadata = { title: "Secret Santa Admin" };
 
 export default async function AdminPage() {
+  // First run: guide the organiser through missing settings instead of showing an error.
+  const setup = await getSetupStatus();
+  if (!setup.ready) return <SetupChecklist status={setup} />;
+
   if (!(await isAdmin())) {
     return (
       <div className="login-wrap">
