@@ -1,5 +1,19 @@
 export type EnvCheck = { name: string; ok: boolean; problem?: string };
 
+/** Example values shipped in .env.example. They are public, so they must never be accepted. */
+export const PLACEHOLDER_VALUES: Record<string, string> = {
+  SUPABASE_URL: "https://your-project-ref.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "your-service-role-key",
+  ADMIN_PASSWORD: "change-me-to-a-long-passphrase",
+  APP_SECRET: "replace-with-output-of-the-command-above",
+};
+
+export function isPlaceholder(name: string, value: string | undefined): boolean {
+  return (value ?? "").trim() === PLACEHOLDER_VALUES[name];
+}
+
+const PLACEHOLDER_PROBLEM = "Still the example value from .env.example. Replace it with your own.";
+
 /**
  * Checks the four required settings without ever returning their values.
  * Pure function so it can be unit-tested.
@@ -12,7 +26,13 @@ export function checkEnv(env: Record<string, string | undefined>): EnvCheck[] {
   const secret = v("APP_SECRET");
 
   const check = (name: string, value: string, problem: string | null): EnvCheck =>
-    !value ? { name, ok: false, problem: "Not set" } : problem ? { name, ok: false, problem } : { name, ok: true };
+    !value
+      ? { name, ok: false, problem: "Not set" }
+      : isPlaceholder(name, value)
+        ? { name, ok: false, problem: PLACEHOLDER_PROBLEM }
+        : problem
+          ? { name, ok: false, problem }
+          : { name, ok: true };
 
   let urlProblem: string | null = null;
   if (url) {

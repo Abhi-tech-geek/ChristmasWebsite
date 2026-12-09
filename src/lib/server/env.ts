@@ -1,8 +1,10 @@
 import "server-only";
+import { isPlaceholder } from "../setupCheck";
 
 function required(name: string): string {
   const v = process.env[name];
   if (!v || !v.trim()) throw new Error(`Missing required environment variable ${name}`);
+  if (isPlaceholder(name, v)) throw new Error(`${name} is still the example value from .env.example`);
   return v.trim();
 }
 

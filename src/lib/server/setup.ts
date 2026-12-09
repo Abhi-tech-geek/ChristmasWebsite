@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { checkEnv, type EnvCheck } from "../setupCheck";
 import { db } from "./db";
 
@@ -7,6 +8,9 @@ export type SetupStatus = { ready: boolean; env: EnvCheck[]; db: DbStatus };
 
 /** Used by /admin to guide first-time setup. Never exposes setting values. */
 export async function getSetupStatus(): Promise<SetupStatus> {
+  // Mark the page as request-time before touching the network, so a build
+  // never tries to prerender it (and never logs Next's internal bailout as a DB error).
+  await connection();
   const env = checkEnv(process.env);
   if (env.some((e) => !e.ok)) return { ready: false, env, db: "skipped" };
 

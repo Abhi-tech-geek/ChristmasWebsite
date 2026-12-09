@@ -24,6 +24,15 @@ describe("checkEnv", () => {
     expect(byName({ ...good, ADMIN_PASSWORD: "short" }).ADMIN_PASSWORD.ok).toBe(false);
     expect(byName({ ...good, APP_SECRET: "too-short" }).APP_SECRET.problem).toContain("now 9");
   });
+  it("rejects the example values from .env.example", () => {
+    const r = byName({
+      SUPABASE_URL: "https://your-project-ref.supabase.co",
+      SUPABASE_SERVICE_ROLE_KEY: "your-service-role-key",
+      ADMIN_PASSWORD: "change-me-to-a-long-passphrase",
+      APP_SECRET: "replace-with-output-of-the-command-above",
+    });
+    expect(Object.values(r).every((c) => !c.ok && c.problem?.includes(".env.example"))).toBe(true);
+  });
   it("never echoes values back", () => {
     expect(JSON.stringify(checkEnv(good))).not.toContain("passphrase");
     expect(JSON.stringify(checkEnv(good))).not.toContain("sb_secret");
