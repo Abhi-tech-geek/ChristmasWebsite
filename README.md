@@ -94,7 +94,8 @@
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → secret key (`sb_secret_…`) or the legacy `service_role` key |
    | `ADMIN_PASSWORD` | A long passphrase for `/admin` |
    | `APP_SECRET` | 32+ random characters. The setup page can generate one for you. |
-3. **Open `/admin`.** If anything is missing or wrong, a **Finish setting up** checklist tells you exactly what to fix (settings, wrong key, database not created, paused project). It never shows secret values.
+3. **Region (for speed):** [`vercel.json`](vercel.json) runs the server in **Mumbai (`bom1`)**, next to a Supabase project in Mumbai. If your Supabase project is in another region, change `bom1` to the [Vercel region](https://vercel.com/docs/regions) closest to it (for example `sin1` for Singapore or `fra1` for Frankfurt). A far-away server makes every page slower.
+4. **Open `/admin`.** If anything is missing or wrong, a **Finish setting up** checklist tells you exactly what to fix (settings, wrong key, database not created, paused project). It never shows secret values.
 
 > ⚠️ The service-role key bypasses database security. Keep it only in Vercel's environment variables. Never commit it or put it in a `NEXT_PUBLIC_` variable.
 
@@ -116,8 +117,9 @@ The [Organiser guide](docs/ORGANISER_GUIDE.md) has a suggested timeline and copy
 2. Paste everyone's names, one per line.
 3. Click **🎲 Generate Pairs** (you need at least 3 people).
 4. Send each person **only their own link** using **✉️ Copy message** (a ready-to-send message with their link, budget and date), or grab them all with **📋 Copy all links**.
-5. Watch the progress bars: opened, wishlist, revealed.
-6. Something wrong? **New link** re-issues one person's link, **Regenerate pairs** redraws everyone, and **Reset pairs** clears the draw so you can edit the list.
+5. Watch the **📊 Progress** card: % ready, the next step, and who **needs a nudge**. **📋 Copy reminder** gives you a message listing only what that person has left, with their own link.
+6. On exchange day, after the gifts are handed out, click **🎉 Start the party** to reveal every Santa, show the 🏆 Super sleuths and open the 📸 photo wall.
+7. Something wrong? **New link** re-issues one person's link, **Regenerate pairs** redraws everyone, and **Reset pairs** clears the draw so you can edit the list.
 
 ## How it works
 
@@ -131,21 +133,23 @@ The draw runs only on the server. A participant's page receives **only their own
 
 ### Database
 ```
-events          id, name, budget_inr, exchange_date, pairs_generated_at
+events          id, name, budget_inr, exchange_date, pairs_generated_at, santas_revealed_at
 participants    id, event_id, name, token_hash (SHA-256), token_encrypted (AES-256-GCM),
-                opened_at, revealed_at, wishlist_updated_at
+                opened_at, revealed_at, wishlist_updated_at, guess_id, guessed_at
 wishlist_items  participant_id, position 0–4 (max 5), title, note, url (http/https only)
 assignments     event_id, giver_id (unique), receiver_id (unique), CHECK giver ≠ receiver
+gift_photos     event_id, participant_id (unique: one photo each), storage_path, mime_type, caption
 rate_limits     key, count, window_start
 ```
-Draws, resets and wishlist saves each run as a single Postgres function (one transaction).
+Draws, resets, wishlist saves and guesses each run as a single Postgres function (one transaction). Gift photos live in a **private** Supabase Storage bucket (`gift-photos`, 2 MB, JPEG/PNG/WebP only).
 
 ### Security
 | Area | What it does |
 |---|---|
 | Database | Every query runs on the server with the service-role key. RLS is enabled and forced with **no policies**, and grants are revoked from `anon`/`authenticated`. |
 | Secret links | 32 random bytes (43 characters). The DB stores the SHA-256 hash for lookup, plus an AES-GCM copy keyed from `APP_SECRET` so the admin can copy links again. A database dump alone reveals no links. |
-| Brute force | Postgres-backed rate limits: 60 page requests/min and 10 wrong links per 15 min per IP; 5 wrong admin passwords per 15 min per IP and 50/hour overall. |
+| Brute force | Postgres-backed rate limits: 60 requests/min **per link** (so colleagues behind one office IP don't block each other), 600/min per IP, and 30 wrong links per 15 min per IP; 5 wrong admin passwords per 15 min per IP and 50/hour overall; 10 photo uploads per hour per person. |
+| Gift photos | Shrunk in the browser (location data stripped), then checked on the server by their actual bytes, not the file name. Served only through HMAC-signed links that expire within hours; a changed, expired or unsigned link returns 404. Deleting an event deletes its photos. |
 | Admin session | HMAC-signed `__Host-` cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, valid 8 hours. Password checks are constant-time. |
 | Input | Text is sanitised and length-capped. Links must be http(s), checked in the app, the database and at render, and open with `rel="noopener noreferrer"`. |
 | Headers | Nonce-based CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS, `no-store` on private pages. |
@@ -161,6 +165,10 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 
 **Does it cost anything?** A small group fits well within Supabase's and Vercel's free plans. Free Supabase projects pause after about a week without activity; just open the project to resume it.
 
+**Can people turn off the snow or the sounds?** Yes. The ❄️ and 🔔 buttons in the bottom corner switch them off, and the choice is remembered on that device. Snow is also off for anyone whose device asks for reduced motion.
+
+**The site feels slow. Why?** Usually the server and the database are far apart. Check that the region in `vercel.json` matches your Supabase region (see Setup step 3). The first visit after a quiet spell can also take a second while the server wakes up.
+
 **Why don't Myntra links filter by price?** Myntra doesn't support a price filter in the URL, so those links are sorted by lowest price instead. Amazon.in and Flipkart links are filtered to your budget.
 
 **Can I run several exchanges?** Yes. Create as many events as you like from the same admin.
@@ -169,13 +177,18 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 ```
 supabase/migrations/   schema, RLS lockdown, transactional functions
 src/proxy.ts           per-request CSP nonce
+vercel.json            server region (keep it next to your database)
 src/lib/assignment.ts  Sattolo draw (pure, unit-tested)
+src/lib/party.ts       photo type check, guess leaderboard (pure, unit-tested)
+src/lib/messages.ts    invite and reminder messages (pure, unit-tested)
+src/lib/sound.ts       sleigh-bell sounds made with Web Audio, snow/sound switches
 src/lib/validation.ts  sanitising and validation
 src/lib/shopping.ts    store links, gift ideas, ₹ formatting
 src/lib/server/        Supabase client, crypto, auth, rate limits, data access
-src/app/admin/         organiser pages and server actions
-src/app/s/[token]/     participant page, wishlist, reveal
-src/components/        snow, garland, confetti, toast, countdown
+src/app/admin/         organiser pages, progress dashboard, reminders, server actions
+src/app/s/[token]/     participant page, wishlist, reveal, guess, Santa reveal, photo wall
+src/app/photo/[id]/    serves gift photos behind signed, expiring links
+src/components/        snow, garland, confetti, toast, countdown, leaderboard, photo grid
 src/fonts/             self-hosted Fraunces and Nunito (SIL OFL)
 tests/                 Vitest suites
 docs/                  setup guide (English + Hinglish), organiser guide, images
