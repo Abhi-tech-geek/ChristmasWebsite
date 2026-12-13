@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { authenticateToken } from "@/lib/server/participantAuth";
-import { getMatch } from "@/lib/server/data";
+import { getLeaderboard, getMatch, getMySanta, listGuessOptions, listPhotos } from "@/lib/server/data";
 import { formatInr } from "@/lib/shopping";
 import Countdown from "@/components/Countdown";
 import ParticipantApp from "./ParticipantApp";
+import GuessSanta from "./GuessSanta";
+import SantaReveal from "./SantaReveal";
+import PhotoWall from "./PhotoWall";
 
 export const metadata: Metadata = { title: "Your Secret Santa" };
 
@@ -24,7 +27,16 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
   if (auth.status === "not_found") notFound();
 
   const p = auth.participant;
-  const match = p.revealed ? await getMatch(p.id) : null;
+  const drawn = !!p.event.pairs_generated_at;
+  const party = drawn && !!p.event.santas_revealed_at;
+  const [match, options, santa, leaderboard, photos] = await Promise.all([
+    p.revealed ? getMatch(p.id) : null,
+    drawn ? listGuessOptions(p.eventId, p.id) : [],
+    party ? getMySanta(p.id) : null,
+    party ? getLeaderboard(p.eventId) : null,
+    party ? listPhotos(p.eventId) : [],
+  ]);
+  const guessName = options.find((o) => o.id === p.guessId)?.name ?? null;
   const date = new Date(p.event.exchange_date + "T00:00:00").toLocaleDateString("en-IN", {
     weekday: "short", day: "numeric", month: "short",
   });
@@ -42,13 +54,25 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
           <Countdown date={p.event.exchange_date} />
         </div>
       </header>
+      {party && leaderboard && (
+        <SantaReveal
+          participantId={p.id}
+          myName={p.name}
+          santaName={santa?.name ?? null}
+          guessName={guessName}
+          correct={!!santa && santa.id === p.guessId}
+          leaderboard={leaderboard}
+        />
+      )}
+      {party && <PhotoWall token={token} participantId={p.id} initialPhotos={photos} />}
       <ParticipantApp
         token={token}
         budget={p.event.budget_inr}
-        drawn={!!p.event.pairs_generated_at}
+        drawn={drawn}
         initialWishlist={p.wishlist}
         initialMatch={match}
       />
+      {drawn && !party && <GuessSanta token={token} options={options} initialGuessId={p.guessId} />}
     </>
   );
 }

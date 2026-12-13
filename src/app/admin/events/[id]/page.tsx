@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/server/auth";
-import { getEvent, listParticipantsForAdmin } from "@/lib/server/data";
+import { getEvent, getLeaderboard, listParticipantsForAdmin, listPhotos } from "@/lib/server/data";
 import { formatInr } from "@/lib/shopping";
 import { isUuid } from "@/lib/validation";
 import { MIN_PARTICIPANTS } from "@/lib/assignment";
@@ -13,6 +13,7 @@ import AddParticipants from "./AddParticipants";
 import ParticipantsTable from "./ParticipantsTable";
 import PairControls from "./PairControls";
 import DangerZone from "./DangerZone";
+import PartyControls from "./PartyControls";
 
 export const metadata: Metadata = { title: "Manage event · Secret Santa Admin" };
 
@@ -37,6 +38,11 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
   if (!event) notFound();
   const participants = await listParticipantsForAdmin(id);
   const drawn = !!event.pairs_generated_at;
+  const party = drawn && !!event.santas_revealed_at;
+  const [leaderboard, photos] = await Promise.all([
+    party ? getLeaderboard(id) : null,
+    party ? listPhotos(id) : [],
+  ]);
   const total = participants.length;
   const counts = {
     opened: participants.filter((p) => p.opened).length,
@@ -101,6 +107,17 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
           </p>
         )}
       </section>
+
+      {drawn && (
+        <PartyControls
+          eventId={id}
+          started={party}
+          guessed={participants.filter((p) => p.guessed).length}
+          total={total}
+          leaderboard={leaderboard}
+          photos={photos}
+        />
+      )}
 
       <section className="card" aria-labelledby="edit-heading">
         <details>

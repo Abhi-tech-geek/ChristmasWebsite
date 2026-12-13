@@ -14,6 +14,8 @@ export const BUCKETS = {
   adminLogin: { name: "admin-login", limit: 5, windowSeconds: 15 * 60 },
   /** Global cap on wrong admin passwords, across all IPs. */
   adminLoginGlobal: { name: "admin-login-global", limit: 50, windowSeconds: 60 * 60 },
+  /** Gift photo uploads, per participant (offices often share one IP). */
+  photoUpload: { name: "photo-upload", limit: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, Bucket>;
 
 /**

@@ -34,6 +34,7 @@ You need three free accounts. You can sign up for Supabase and Vercel using your
 3. In the left menu, open **SQL Editor** and click **+ New query**.
 4. Open [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql), click the **Copy raw file** button (📋 at the top right of the file), paste it into the SQL editor and click **Run**.
    You should see *"Success. No rows returned"*.
+   Then do the same with [`supabase/migrations/0002_party.sql`](../supabase/migrations/0002_party.sql) (guessing game and photo wall). If Supabase warns about "destructive operations", that's the `drop constraint if exists` line; it deletes no data, so click **Run this query**.
 5. Collect two values and keep them in a notepad for the next step:
    - **Project URL:** *Project Settings → Data API*. It looks like `https://abcdxyz.supabase.co`
    - **Secret key:** *Project Settings → API Keys*. Use a **secret key** (starts with `sb_secret_`; click *Reveal* to copy it). On older projects, use the **service_role** key from the *Legacy API keys* tab instead.
@@ -79,7 +80,8 @@ You need three free accounts. You can sign up for Supabase and Vercel using your
 | What you see | What to do |
 |---|---|
 | **"Finish setting up" → Not set** | Add that variable in Vercel (Settings → Environment Variables), then **Redeploy**. |
-| **"Database tables not found"** | Run step 2.4 again: paste the whole `0001_init.sql` and click Run. |
+| **"Database tables not found"** | Run step 2.4 again: paste the whole `0001_init.sql` and click Run, then `0002_party.sql`. |
+| **Guessing or the photo wall shows an error** | You probably skipped `0002_party.sql`. Run it in the SQL Editor (it's safe to run again). |
 | **"Supabase rejected the key"** | You used the anon/publishable key, or a key from a different project. Copy the **secret / service_role** key again. |
 | **"Couldn't reach Supabase"** | Check the URL has no extra text (no `/rest/v1`). Free Supabase projects **pause after ~7 days without use**: open the project in Supabase and click *Restore*. |
 | **"Too many failed attempts"** on login | Wait 15 minutes. This protects against password guessing. |

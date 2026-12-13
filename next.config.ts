@@ -16,6 +16,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    // Gift photos are resized in the browser to well under 2 MB before upload.
+    serverActions: { bodySizeLimit: "3mb" },
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

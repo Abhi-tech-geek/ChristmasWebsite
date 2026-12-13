@@ -134,3 +134,20 @@ export async function viewPairsAction(
   if (error) return { ok: false, error };
   return { ok: true, pairs: await data.listPairs(eventId) };
 }
+
+/** Starts the party (reveals every Santa, locks guesses, opens the photo wall), or undoes it. */
+export async function setPartyAction(eventId: string, started: boolean): Promise<ActionState> {
+  if (!isUuid(eventId) || typeof started !== "boolean") return { ok: false, error: "Invalid request." };
+  return adminMutation(`/admin/events/${eventId}`, async () => {
+    await data.setPartyStarted(eventId, started);
+    return started ? "🎉 Party started! Everyone can now see their Santa." : "Party undone. Santas are hidden again.";
+  });
+}
+
+export async function deletePhotoAction(eventId: string, photoId: string): Promise<ActionState> {
+  if (!isUuid(eventId) || !isUuid(photoId)) return { ok: false, error: "Invalid request." };
+  return adminMutation(`/admin/events/${eventId}`, async () => {
+    await data.deletePhoto({ eventId, photoId });
+    return "Photo removed.";
+  });
+}

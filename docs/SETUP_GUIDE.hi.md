@@ -23,6 +23,7 @@ Supabase aur Vercel mein "Continue with GitHub" se sign up kar sakte ho.
 2. 1–2 minute rukho jab tak project ready ho.
 3. Left menu mein **SQL Editor** kholo aur **+ New query** dabao.
 4. [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) kholo, upar right mein 📋 **Copy raw file** dabao, SQL Editor mein paste karo aur **Run** dabao.
+   Fir yahi kaam [`supabase/migrations/0002_party.sql`](../supabase/migrations/0002_party.sql) ke saath karo (guessing game aur photo wall ke liye). Agar Supabase "destructive operations" ki warning de, to **Run this query** daba do, koi data delete nahi hota.
    *"Success. No rows returned"* aana chahiye.
 5. Do cheezein notepad mein copy kar lo:
    - **Project URL:** *Project Settings → Data API*. Aisa dikhega: `https://abcdxyz.supabase.co`
@@ -66,6 +67,7 @@ Supabase aur Vercel mein "Continue with GitHub" se sign up kar sakte ho.
 |---|---|
 | **"Finish setting up" → Not set** | Wo variable Vercel mein daalo, phir **Redeploy** karo. |
 | **"Database tables not found"** | Step 2.4 dobara karo: poori `0001_init.sql` paste karke Run. |
+| **Guess ya photo wall par error** | Shayad `0002_party.sql` reh gaya. SQL Editor mein Run karo (dobara chalana safe hai). |
 | **"Supabase rejected the key"** | Galat key hai (anon/publishable ya doosre project ki). **secret / service_role** key dobara copy karo. |
 | **"Couldn't reach Supabase"** | URL ke aage kuch extra to nahi (jaise `/rest/v1`)? Free Supabase project **~7 din use na ho to pause** ho jata hai: Supabase mein project kholke *Restore* dabao. |
 | Login pe **"Too many failed attempts"** | 15 minute ruko. Ye password guessing se bachata hai. |

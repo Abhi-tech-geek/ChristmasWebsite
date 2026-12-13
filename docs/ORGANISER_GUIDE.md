@@ -32,7 +32,13 @@ Each person has their own secret link. **Send it privately**, never in a group c
 ### 5. Keep an eye on progress
 The dashboard shows how many people have **opened their link**, **filled a wishlist** and **revealed their match**. You can't see who got whom: that stays secret, even from you.
 
-### 6. Fix problems
+### 6. Party day 🎉
+- **Before the exchange:** everyone sees a **🕵️ Guess your Santa** card on their page and can pick who they think is buying their gift. Your dashboard shows how many have guessed (not who they picked).
+- **After the gifts are handed out:** click **🎉 Start the party**. Everyone can now tap **Reveal my Santa** to see who gave them their gift and whether their guess was right. A **🏆 Super sleuths** list shows who guessed correctly. Guesses lock at this point.
+- **📸 Gift photo wall:** opens with the party. Each person can post one photo of the gift they got, with a caption. You can remove any photo from your dashboard.
+- Clicked it too early? **Undo party** hides the Santas again and reopens guessing.
+
+### 7. Fix problems
 | Problem | Fix |
 |---|---|
 | Someone shared their link by mistake | **♻️ New link** for that person. The old link stops working immediately; send them the new one. |

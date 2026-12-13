@@ -68,6 +68,11 @@
 - Live status: opened link, wishlist filled, revealed. **Who got whom stays hidden**, except in a password-protected danger zone.
 - **New link** for a person whose link leaked. The old one stops working instantly.
 
+**Party day**
+- **🕵️ Guess your Santa:** before the exchange, everyone can guess who's buying their gift
+- **🎉 Start the party** (organiser): everyone unwraps who their Santa was, sees if their guess was right, and a 🏆 Super sleuths list shows who guessed correctly
+- **📸 Gift photo wall:** each person posts one photo of the gift they got. Photos are shrunk on the phone (location data stripped), stored in a private bucket and shown only through short-lived signed links. The organiser can remove any photo.
+
 **Under the hood**
 - Pairing uses Sattolo's algorithm, which forms one random cycle, with a cryptographically secure RNG. It's tested over 10,000 runs.
 - Secret links are stored hashed, every table has Row Level Security on, and requests are rate limited
@@ -78,7 +83,7 @@
 
 **New to this? Follow the [step-by-step setup guide](docs/SETUP_GUIDE.md)** ([Hinglish](docs/SETUP_GUIDE.hi.md)). No coding needed. In short:
 
-1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) in its **SQL Editor**.
+1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and then [`0002_party.sql`](supabase/migrations/0002_party.sql) in its **SQL Editor**.
 2. **Website:** click **Deploy with Vercel** above and fill in four variables:
 
    | Variable | What to put |

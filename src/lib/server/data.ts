@@ -3,6 +3,10 @@ import { db } from "./db";
 import { decryptToken, encryptToken, hashToken, newToken } from "./crypto";
 import { createSecretSantaCycle, MIN_PARTICIPANTS } from "../assignment";
 import type { WishlistItemInput } from "../validation";
+import { computeLeaderboard, PHOTO_EXT, type Leaderboard, type PhotoMime } from "../party";
+import { signedPhotoUrl } from "./photoUrl";
+
+const PHOTO_BUCKET = "gift-photos";
 
 export type EventRow = {
   id: string;
@@ -10,6 +14,7 @@ export type EventRow = {
   budget_inr: number;
   exchange_date: string;
   pairs_generated_at: string | null;
+  santas_revealed_at: string | null;
   created_at: string;
 };
 
@@ -22,6 +27,7 @@ export type AdminParticipant = {
   opened: boolean;
   wishlistFilled: boolean;
   revealed: boolean;
+  guessed: boolean;
 };
 
 export class UserError extends Error {}
@@ -74,6 +80,10 @@ export async function updateEvent(eventId: string, input: { name: string; budget
 }
 
 export async function deleteEvent(eventId: string) {
+  // Photo files live in storage, outside the database cascade: remove them first.
+  const { data: photos, error: listErr } = await db().from("gift_photos").select("storage_path").eq("event_id", eventId);
+  fail(listErr, "deleteEvent:photos");
+  await removePhotoFiles((photos ?? []).map((p) => p.storage_path as string));
   const { error } = await db().from("events").delete().eq("id", eventId);
   fail(error, "deleteEvent");
 }
@@ -81,7 +91,7 @@ export async function deleteEvent(eventId: string) {
 export async function listParticipantsForAdmin(eventId: string): Promise<AdminParticipant[]> {
   const { data, error } = await db()
     .from("participants")
-    .select("id, name, token_encrypted, opened_at, revealed_at, wishlist_items(count)")
+    .select("id, name, token_encrypted, opened_at, revealed_at, guess_id, wishlist_items(count)")
     .eq("event_id", eventId)
     .order("name", { ascending: true });
   fail(error, "listParticipantsForAdmin");
@@ -91,6 +101,7 @@ export async function listParticipantsForAdmin(eventId: string): Promise<AdminPa
     token: decryptToken(p.token_encrypted),
     opened: !!p.opened_at,
     revealed: !!p.revealed_at,
+    guessed: !!p.guess_id,
     wishlistFilled: ((p.wishlist_items as { count: number }[])?.[0]?.count ?? 0) > 0,
   }));
 }
@@ -183,24 +194,28 @@ export async function listPairs(eventId: string): Promise<{ giver: string; recei
 
 export type ParticipantView = {
   id: string;
+  eventId: string;
   name: string;
-  event: Pick<EventRow, "name" | "budget_inr" | "exchange_date" | "pairs_generated_at">;
+  event: Pick<EventRow, "name" | "budget_inr" | "exchange_date" | "pairs_generated_at" | "santas_revealed_at">;
   revealed: boolean;
+  guessId: string | null;
   wishlist: WishlistItem[];
 };
 
 export async function findParticipantByToken(token: string): Promise<ParticipantView | null> {
   const { data, error } = await db()
     .from("participants")
-    .select("id, name, revealed_at, events(name, budget_inr, exchange_date, pairs_generated_at)")
+    .select("id, event_id, name, revealed_at, guess_id, events(name, budget_inr, exchange_date, pairs_generated_at, santas_revealed_at)")
     .eq("token_hash", hashToken(token))
     .maybeSingle();
   fail(error, "findParticipantByToken");
   if (!data) return null;
   return {
     id: data.id,
+    eventId: data.event_id,
     name: data.name,
     revealed: !!data.revealed_at,
+    guessId: data.guess_id ?? null,
     event: data.events as unknown as ParticipantView["event"],
     wishlist: await getWishlist(data.id),
   };
@@ -252,4 +267,150 @@ export async function markRevealed(participantId: string) {
     .eq("id", participantId)
     .is("revealed_at", null);
   fail(error, "markRevealed");
+}
+
+// ---------------------------------------------------------------------------
+// Party: "Guess your Santa"
+// ---------------------------------------------------------------------------
+
+export type Person = { id: string; name: string };
+
+/** Everyone in the event except the participant themself (the people they could guess). */
+export async function listGuessOptions(eventId: string, selfId: string): Promise<Person[]> {
+  const { data, error } = await db()
+    .from("participants")
+    .select("id, name")
+    .eq("event_id", eventId)
+    .neq("id", selfId)
+    .order("name", { ascending: true });
+  fail(error, "listGuessOptions");
+  return data ?? [];
+}
+
+/** Saves (or clears, with null) a guess. Returns false if guessing is closed or the guess is invalid. */
+export async function setGuess(participantId: string, guessId: string | null): Promise<boolean> {
+  const { error } = await db().rpc("set_guess", { p_participant_id: participantId, p_guess_id: guessId });
+  if (error) {
+    console.error("setGuess", error.message);
+    return false;
+  }
+  return true;
+}
+
+/** Who gave a gift to this participant. Only call once the party has started. */
+export async function getMySanta(participantId: string): Promise<Person | null> {
+  const { data, error } = await db()
+    .from("assignments")
+    .select("giver_id, giver:participants!assignments_giver_id_fkey(name)")
+    .eq("receiver_id", participantId)
+    .maybeSingle();
+  fail(error, "getMySanta");
+  if (!data) return null;
+  return { id: data.giver_id, name: (data.giver as unknown as { name: string } | null)?.name ?? "?" };
+}
+
+export async function getLeaderboard(eventId: string): Promise<Leaderboard> {
+  const [people, pairs] = await Promise.all([
+    db().from("participants").select("id, name, guess_id").eq("event_id", eventId),
+    db().from("assignments").select("giver_id, receiver_id").eq("event_id", eventId),
+  ]);
+  fail(people.error, "getLeaderboard:people");
+  fail(pairs.error, "getLeaderboard:pairs");
+  return computeLeaderboard(people.data ?? [], pairs.data ?? []);
+}
+
+/** Starts (or undoes) the party: reveals every Santa, locks guesses and opens the photo wall. */
+export async function setPartyStarted(eventId: string, started: boolean) {
+  const event = await getEvent(eventId);
+  if (!event) throw new UserError("Event not found.");
+  if (started && !event.pairs_generated_at) throw new UserError("Draw names first.");
+  const { error } = await db()
+    .from("events")
+    .update({ santas_revealed_at: started ? new Date().toISOString() : null })
+    .eq("id", eventId);
+  fail(error, "setPartyStarted");
+}
+
+// ---------------------------------------------------------------------------
+// Party: gift photo wall
+// ---------------------------------------------------------------------------
+
+export type Photo = { id: string; url: string; caption: string | null; by: string; participantId: string };
+
+export async function listPhotos(eventId: string): Promise<Photo[]> {
+  const { data, error } = await db()
+    .from("gift_photos")
+    .select("id, caption, participant_id, created_at, participants(name)")
+    .eq("event_id", eventId)
+    .order("created_at", { ascending: false });
+  fail(error, "listPhotos");
+  return (data ?? []).map((p) => ({
+    id: p.id,
+    url: signedPhotoUrl(p.id),
+    caption: p.caption,
+    participantId: p.participant_id,
+    by: (p.participants as unknown as { name: string } | null)?.name ?? "?",
+  }));
+}
+
+/** Storage path and type of a photo, for the image route. */
+export async function getPhotoFile(photoId: string): Promise<{ path: string; mime: string } | null> {
+  const { data, error } = await db().from("gift_photos").select("storage_path, mime_type").eq("id", photoId).maybeSingle();
+  fail(error, "getPhotoFile");
+  return data ? { path: data.storage_path, mime: data.mime_type } : null;
+}
+
+export async function downloadPhoto(path: string): Promise<ArrayBuffer | null> {
+  const { data, error } = await db().storage.from(PHOTO_BUCKET).download(path);
+  if (error || !data) {
+    console.error("downloadPhoto", error?.message);
+    return null;
+  }
+  return data.arrayBuffer();
+}
+
+async function removePhotoFiles(paths: string[]) {
+  if (!paths.length) return;
+  const { error } = await db().storage.from(PHOTO_BUCKET).remove(paths);
+  // A leftover file is harmless (private bucket, no row points to it), so just log.
+  if (error) console.error("removePhotoFiles", error.message);
+}
+
+/** Adds or replaces a participant's photo (one per person). */
+export async function savePhoto(eventId: string, participantId: string, bytes: Uint8Array, mime: PhotoMime, caption: string | null) {
+  const path = `${eventId}/${participantId}/${crypto.randomUUID()}.${PHOTO_EXT[mime]}`;
+  const { error: upErr } = await db().storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
+  if (upErr) {
+    console.error("savePhoto:upload", upErr.message);
+    throw new Error("Database error (savePhoto:upload)");
+  }
+
+  const { data: old, error: oldErr } = await db()
+    .from("gift_photos").select("storage_path").eq("participant_id", participantId).maybeSingle();
+  if (oldErr) {
+    await removePhotoFiles([path]);
+    fail(oldErr, "savePhoto:old");
+  }
+
+  const { error } = await db()
+    .from("gift_photos")
+    .upsert(
+      // A fresh id on every replace gives the photo a new URL, so browsers never show a cached old photo.
+      { id: crypto.randomUUID(), event_id: eventId, participant_id: participantId, storage_path: path, mime_type: mime, caption, created_at: new Date().toISOString() },
+      { onConflict: "participant_id" },
+    );
+  if (error) {
+    await removePhotoFiles([path]);
+    fail(error, "savePhoto:row");
+  }
+  if (old?.storage_path) await removePhotoFiles([old.storage_path]);
+}
+
+/** Deletes a photo. Scope it by participant (their own) or by event (organiser). */
+export async function deletePhoto(scope: { participantId: string } | { eventId: string; photoId: string }) {
+  let q = db().from("gift_photos").delete();
+  q = "participantId" in scope ? q.eq("participant_id", scope.participantId) : q.eq("id", scope.photoId).eq("event_id", scope.eventId);
+  const { data, error } = await q.select("storage_path");
+  fail(error, "deletePhoto");
+  await removePhotoFiles((data ?? []).map((p) => p.storage_path as string));
 }
