@@ -20,7 +20,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
       <div className="card accent-red center">
         <span className="lock" aria-hidden="true">🦌</span>
         <h1>Whoa, slow down, reindeer!</h1>
-        <p>Too many requests from your network. Please wait a few minutes and refresh.</p>
+        <p>Too many requests. Please wait a minute and refresh.</p>
       </div>
     );
   }

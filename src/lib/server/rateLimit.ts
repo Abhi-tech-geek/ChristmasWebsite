@@ -6,10 +6,18 @@ import { sha256Hex } from "./crypto";
 export type Bucket = { name: string; limit: number; windowSeconds: number };
 
 export const BUCKETS = {
-  /** Every participant page load / action, per IP. */
-  tokenRoute: { name: "token", limit: 60, windowSeconds: 60 },
-  /** Requests with an unknown token, per IP. Stops guessing. */
-  tokenMiss: { name: "token-miss", limit: 10, windowSeconds: 15 * 60 },
+  /**
+   * Every participant page load / action, per link. Counting per link (not per IP)
+   * means colleagues behind one office IP don't use up each other's budget.
+   */
+  tokenRoute: { name: "token-link", limit: 60, windowSeconds: 60 },
+  /** Coarse per-IP ceiling on participant requests, roomy enough for a whole office at once. */
+  tokenIp: { name: "token-ip", limit: 600, windowSeconds: 60 },
+  /**
+   * Requests with an unknown link, per IP. Guessing a 256-bit link is hopeless anyway;
+   * this just stops hammering, while leaving room for a few mistyped links in a shared office.
+   */
+  tokenMiss: { name: "token-miss", limit: 30, windowSeconds: 15 * 60 },
   /** Wrong admin passwords, per IP. */
   adminLogin: { name: "admin-login", limit: 5, windowSeconds: 15 * 60 },
   /** Global cap on wrong admin passwords, across all IPs. */

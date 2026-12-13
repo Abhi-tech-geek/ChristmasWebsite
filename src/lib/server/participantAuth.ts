@@ -1,5 +1,6 @@
 import "server-only";
 import { BUCKETS, hit, isBlocked } from "./rateLimit";
+import { sha256Hex } from "./crypto";
 import { findParticipantByToken, type ParticipantView } from "./data";
 import { isWellFormedToken } from "../validation";
 
@@ -10,15 +11,22 @@ export type ParticipantAuth =
 
 /**
  * Resolves a secret link token to a participant, with rate limiting:
- *  - every call counts against a per-IP request budget,
- *  - unknown tokens count against a much smaller per-IP "miss" budget.
+ *  - every call counts against a per-link budget (so one office IP isn't shared),
+ *  - and against a roomy per-IP ceiling,
+ *  - unknown tokens also count against a smaller per-IP "miss" budget.
+ * All checks and the lookup are independent, so they run in one parallel round trip.
  */
 export async function authenticateToken(token: unknown): Promise<ParticipantAuth> {
-  // Independent checks, so run them side by side (each is a database round trip).
-  const [allowed, blocked] = await Promise.all([hit(BUCKETS.tokenRoute), isBlocked(BUCKETS.tokenMiss)]);
-  if (!allowed || blocked) return { status: "rate_limited" };
+  const wellFormed = isWellFormedToken(token);
+  const [ipOk, blocked, linkOk, participant] = await Promise.all([
+    hit(BUCKETS.tokenIp),
+    isBlocked(BUCKETS.tokenMiss),
+    // Keyed by a hash of the link, never the link itself.
+    wellFormed ? hit(BUCKETS.tokenRoute, sha256Hex(`link:${token}`).slice(0, 32)) : true,
+    wellFormed ? findParticipantByToken(token) : null,
+  ]);
+  if (!ipOk || blocked || !linkOk) return { status: "rate_limited" };
 
-  const participant = isWellFormedToken(token) ? await findParticipantByToken(token) : null;
   if (!participant) {
     await hit(BUCKETS.tokenMiss);
     return { status: "not_found" };
