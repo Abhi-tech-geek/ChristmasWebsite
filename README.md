@@ -47,10 +47,12 @@
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/admin.jpg" alt="Organiser dashboard with draw controls, progress stats and a participant list with copy-link buttons" width="720"><br>
-  <sub><b>Organiser dashboard: draw names, copy links, track progress</b></sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/admin.jpg" alt="Organiser progress card: 72% ready, next step, counts for opened link, wishlists, revealed and guesses, and a Needs a nudge list with Copy reminder buttons" width="400"><br><sub><b>Progress at a glance + one-click reminders</b></sub></td>
+    <td align="center" width="50%"><img src="docs/images/admin-links.jpg" alt="Participant list with opened, wishlist and revealed status and Copy message, Link only and New link buttons for each person" width="400"><br><sub><b>Send each person a ready-made message</b></sub></td>
+  </tr>
+</table>
 
 ## Features
 
