@@ -14,21 +14,9 @@ import ParticipantsTable from "./ParticipantsTable";
 import PairControls from "./PairControls";
 import DangerZone from "./DangerZone";
 import PartyControls from "./PartyControls";
+import ProgressDashboard from "./ProgressDashboard";
 
 export const metadata: Metadata = { title: "Manage event · Secret Santa Admin" };
-
-function Stat({ label, value, total, tone }: { label: string; value: number; total: number; tone?: "gold" | "red" }) {
-  const pct = total ? Math.round((value / total) * 100) : 0;
-  return (
-    <div className={`stat ${tone ?? ""}`}>
-      <div className="label">{label}</div>
-      <div className="value">{value}<small> / {total}</small></div>
-      <div className="bar" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <span style={{ "--pct": `${pct}%` } as React.CSSProperties} />
-      </div>
-    </div>
-  );
-}
 
 export default async function EventAdminPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -44,14 +32,11 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
     party ? listPhotos(id) : [],
   ]);
   const total = participants.length;
-  const counts = {
-    opened: participants.filter((p) => p.opened).length,
-    wishlist: participants.filter((p) => p.wishlistFilled).length,
-    revealed: participants.filter((p) => p.revealed).length,
-  };
+  const opened = participants.filter((p) => p.opened).length;
+  const eventInfo = { name: event.name, budget: event.budget_inr, date: event.exchange_date };
 
   const enough = total >= MIN_PARTICIPANTS;
-  const allSent = drawn && counts.opened === total;
+  const allSent = drawn && opened === total;
   const timeline = [
     { label: "Add people", done: enough },
     { label: "Draw names", done: drawn },
@@ -74,6 +59,9 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
         </div>
       </header>
 
+      <ProgressDashboard participants={participants} drawn={drawn} party={party} photos={photos.length}
+        min={MIN_PARTICIPANTS} event={eventInfo} />
+
       <section className="card accent-gold" aria-labelledby="pairs-heading">
         <Holly />
         <h2 id="pairs-heading">🎲 Draw names</h2>
@@ -91,14 +79,8 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
         <div className="card-head">
           <h2 id="people-heading">👥 Participants ({total})</h2>
         </div>
-        {total > 0 && (
-          <div className="stats">
-            <Stat label="Opened link" value={counts.opened} total={total} />
-            <Stat label="Wishlists" value={counts.wishlist} total={total} tone="gold" />
-            <Stat label="Revealed" value={counts.revealed} total={total} tone="red" />
-          </div>
-        )}
-        <ParticipantsTable eventId={id} drawn={drawn} participants={participants} />
+        <ParticipantsTable eventId={id} drawn={drawn} participants={participants}
+          event={eventInfo} />
         {!drawn ? (
           <AddParticipants eventId={id} />
         ) : (

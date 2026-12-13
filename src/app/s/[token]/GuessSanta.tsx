@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { Person } from "@/lib/server/data";
 import { useToast } from "@/components/Toast";
+import { playDing, unlockAudio } from "@/lib/sound";
 import { setGuessAction } from "./actions";
 
 /** Before the party: pick who you think your Secret Santa is. Can be changed until the organiser starts the party. */
@@ -18,6 +19,7 @@ export default function GuessSanta({ token, options, initialGuessId }: {
 
   const save = (guessId: string | null) => {
     setError(null);
+    unlockAudio();
     startTransition(async () => {
       const res = await setGuessAction(token, guessId);
       if (!res.ok) {
@@ -26,6 +28,7 @@ export default function GuessSanta({ token, options, initialGuessId }: {
       }
       setSaved(guessId);
       setChoice(guessId ?? "");
+      if (guessId) playDing();
       toast(guessId ? "Guess locked in! 🕵️ We'll see on party day." : "Guess cleared.");
     });
   };

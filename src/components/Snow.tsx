@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isSnowOn, PREFS_EVENT } from "@/lib/sound";
 
-/** Lightweight canvas snowfall. Disabled for prefers-reduced-motion; pauses when the tab is hidden. */
+/**
+ * Lightweight canvas snowfall. Disabled for prefers-reduced-motion; pauses when the tab is hidden;
+ * can be switched off with the ❄️ button (remembered on this device).
+ */
 export default function Snow() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -68,20 +72,29 @@ export default function Snow() {
       raf = requestAnimationFrame(tick);
     };
 
-    const onVisibility = () => {
+    let enabled = isSnowOn();
+    const start = () => {
       cancelAnimationFrame(raf);
-      if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (enabled && !document.hidden && !motion.matches) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    };
+    const onVisibility = start;
+    const onPrefs = () => {
+      enabled = isSnowOn();
+      if (enabled) start();
+      else { cancelAnimationFrame(raf); ctx.clearRect(0, 0, w, h); }
     };
     const onMotion = () => { if (motion.matches) { cancelAnimationFrame(raf); ctx.clearRect(0, 0, w, h); } };
 
     resize();
-    raf = requestAnimationFrame(tick);
+    start();
     window.addEventListener("resize", resize);
+    window.addEventListener(PREFS_EVENT, onPrefs);
     document.addEventListener("visibilitychange", onVisibility);
     motion.addEventListener("change", onMotion);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener(PREFS_EVENT, onPrefs);
       document.removeEventListener("visibilitychange", onVisibility);
       motion.removeEventListener("change", onMotion);
     };

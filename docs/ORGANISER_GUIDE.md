@@ -26,11 +26,17 @@ Click **🎲 Generate Pairs** (you need at least 3 people). Everyone gets exactl
 
 ### 4. Send the links
 Each person has their own secret link. **Send it privately**, never in a group chat.
-- **🔗 Copy link** copies one person's link.
+- **✉️ Copy message** copies a ready-to-send message for one person: a greeting, their link, the budget and the exchange date. Paste it straight into their Teams chat.
+- **🔗 Link only** copies just the link.
 - **📋 Copy all links** copies every `Name: link` line, handy for keeping your own list while you send them one by one.
 
 ### 5. Keep an eye on progress
-The dashboard shows how many people have **opened their link**, **filled a wishlist** and **revealed their match**. You can't see who got whom: that stays secret, even from you.
+The **📊 Progress** card at the top of the event shows:
+- an overall **% ready** and the **next step** to take,
+- how many people have **opened their link**, **filled a wishlist**, **revealed their match** and **made a guess** (plus **photos** once the party starts),
+- **🔔 Needs a nudge:** everyone who still has something to do. **📋 Copy reminder** copies a friendly message listing only what that person has left, with their own link. Send it privately.
+
+You can't see who got whom: that stays secret, even from you.
 
 ### 6. Party day 🎉
 - **Before the exchange:** everyone sees a **🕵️ Guess your Santa** card on their page and can pick who they think is buying their gift. Your dashboard shows how many have guessed (not who they picked).
@@ -42,7 +48,7 @@ The dashboard shows how many people have **opened their link**, **filled a wishl
 | Problem | Fix |
 |---|---|
 | Someone shared their link by mistake | **♻️ New link** for that person. The old link stops working immediately; send them the new one. |
-| Someone lost their link | **🔗 Copy link** again and resend it. |
+| Someone lost their link | **✉️ Copy message** again and resend it. |
 | Someone joins late or drops out | **Reset pairs** → add/remove → **Generate Pairs**, then tell everyone matches changed. |
 | Something went really wrong and you need to see the pairs | **Danger zone → View all pairs** (needs your password again). This spoils the surprise for you. |
 

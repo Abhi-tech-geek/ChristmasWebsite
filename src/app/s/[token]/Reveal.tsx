@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Match } from "@/lib/server/data";
 import { burstConfetti } from "@/components/confetti";
+import { playJingle, playShake, unlockAudio } from "@/lib/sound";
 import Holly from "@/components/Holly";
 import MatchDetails from "./MatchDetails";
 import { revealAction } from "./actions";
@@ -69,6 +70,8 @@ export default function Reveal({ token, budget, drawn, initialMatch, onRevealed 
     if (phase !== "idle") return;
     setError(null);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    unlockAudio(); // inside the click, so the jingle can play after the wait below
+    if (!reduced) playShake();
     setPhase("shaking");
     const [res] = await Promise.all([revealAction(token), wait(reduced ? 0 : 2200)]);
     if (!res.ok) {
@@ -79,11 +82,13 @@ export default function Reveal({ token, budget, drawn, initialMatch, onRevealed 
     setMatch(res.match);
     if (!reduced) {
       setPhase("open");
+      playJingle();
       await wait(300);
       const rect = stageRef.current?.getBoundingClientRect();
       burstConfetti(rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.45 } : undefined);
       await wait(2000);
     }
+    if (reduced) playJingle();
     setPhase("revealed");
     onRevealed();
     requestAnimationFrame(() => headingRef.current?.focus());

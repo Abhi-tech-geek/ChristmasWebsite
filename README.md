@@ -60,12 +60,14 @@
 - A big reveal: the gift box shakes, the lid pops, light rays and confetti fly, and a name card rises out
 - After the reveal: the receiver's wishlist with store search links within budget, or gift ideas if their list is still empty
 - The reveal is remembered, and a **Hide name** button keeps it safe from office neighbours
+- Falling snow and little sleigh-bell sounds on the big moments, each with an on/off switch (❄️ 🔔) remembered per device
 
 **For the organiser**
 - Password-protected admin with multiple events (name, ₹ budget, exchange date)
 - Add names in bulk, draw pairs in one click, regenerate or reset any time
-- Copy one person's link or **all links at once**
-- Live status: opened link, wishlist filled, revealed. **Who got whom stays hidden**, except in a password-protected danger zone.
+- **✉️ Copy message:** a ready-to-send Teams message with the person's link, budget and date (or copy just the link, or all links at once)
+- **📊 Progress dashboard:** % ready, the next step to take, and counts for opened link, wishlist, revealed, guesses and photos. **Who got whom stays hidden**, except in a password-protected danger zone.
+- **🔔 Needs a nudge:** everyone with something left to do, each with a personal reminder message ready to copy
 - **New link** for a person whose link leaked. The old one stops working instantly.
 
 **Party day**
@@ -113,7 +115,7 @@ The [Organiser guide](docs/ORGANISER_GUIDE.md) has a suggested timeline and copy
 1. Go to `/admin`, log in and click **Create event**.
 2. Paste everyone's names, one per line.
 3. Click **🎲 Generate Pairs** (you need at least 3 people).
-4. Send each person **only their own link** using **Copy link**, or grab them all with **📋 Copy all links**.
+4. Send each person **only their own link** using **✉️ Copy message** (a ready-to-send message with their link, budget and date), or grab them all with **📋 Copy all links**.
 5. Watch the progress bars: opened, wishlist, revealed.
 6. Something wrong? **New link** re-issues one person's link, **Regenerate pairs** redraws everyone, and **Reset pairs** clears the draw so you can edit the list.
 

@@ -5,6 +5,7 @@ import type { Photo } from "@/lib/server/data";
 import type { Leaderboard as LeaderboardData } from "@/lib/party";
 import { burstConfetti } from "@/components/confetti";
 import { useToast } from "@/components/Toast";
+import { playJingle, unlockAudio } from "@/lib/sound";
 import Leaderboard from "@/components/Leaderboard";
 import PhotoGrid from "@/components/PhotoGrid";
 import { deletePhotoAction, setPartyAction } from "../../actions";
@@ -24,13 +25,14 @@ export default function PartyControls({ eventId, started, guessed, total, leader
   const run = (fn: () => ReturnType<typeof setPartyAction>, celebrate = false) =>
     startTransition(async () => {
       setError(null);
+      if (celebrate) unlockAudio();
       const res = await fn();
       if (!res?.ok) {
         setError(res?.error ?? "Something went wrong.");
         return;
       }
       toast(res.message ?? "Done.");
-      if (celebrate) burstConfetti();
+      if (celebrate) { burstConfetti(); playJingle(); }
     });
 
   const pct = total ? Math.round((guessed / total) * 100) : 0;

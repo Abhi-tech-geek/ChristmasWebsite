@@ -37,7 +37,7 @@ export default function PairControls({ eventId, drawn, count, min }: {
         </>
       ) : (
         <>
-          <p className="muted">Names are drawn. Copy each person&apos;s link below and send it to them privately on Teams.</p>
+          <p className="muted">Names are drawn. Use ✉️ Copy message below for each person and send it to them privately on Teams.</p>
           <div className="row">
             <button type="button" className="btn ghost" disabled={pending}
               onClick={() => {

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import Snow from "@/components/Snow";
 import Garland from "@/components/Garland";
+import AmbientControls from "@/components/AmbientControls";
 import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main" className="page">{children}</main>
         </ToastProvider>
         <footer className="footer">Made with 🎄 for the team · Ho ho ho</footer>
+        <AmbientControls />
       </body>
     </html>
   );

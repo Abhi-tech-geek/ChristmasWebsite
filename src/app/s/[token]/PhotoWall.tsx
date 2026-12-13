@@ -5,6 +5,7 @@ import type { Photo } from "@/lib/server/data";
 import { PHOTO_CAPTION_MAX } from "@/lib/party";
 import { resizeForUpload } from "@/lib/resizeImage";
 import { useToast } from "@/components/Toast";
+import { playDing, unlockAudio } from "@/lib/sound";
 import PhotoGrid from "@/components/PhotoGrid";
 import { deleteMyPhotoAction, uploadPhotoAction } from "./actions";
 
@@ -40,6 +41,7 @@ export default function PhotoWall({ token, participantId, initialPhotos }: {
     e.preventDefault();
     if (!file) return;
     setError(null);
+    unlockAudio();
     startTransition(async () => {
       let blob: Blob;
       try {
@@ -59,6 +61,7 @@ export default function PhotoWall({ token, participantId, initialPhotos }: {
       setPhotos(res.photos);
       reset();
       toast("Photo added to the wall! 📸");
+      playDing();
     });
   };
 

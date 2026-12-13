@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { AdminParticipant } from "@/lib/server/data";
 import { useToast } from "@/components/Toast";
+import { copyText, inviteMessage, localToday, type EventInfo } from "@/lib/messages";
 import { regenerateLinkAction, removeParticipantAction } from "../../actions";
 
 const AVATAR_COLORS = ["#1f5c36", "#a3112a", "#b07d12", "#2d6a8a", "#7a3f8f", "#c25a1b"];
@@ -12,10 +13,11 @@ function YesNo({ value }: { value: boolean }) {
   return <span className={`status ${value ? "yes" : "no"}`}>{value ? "✓ Yes" : "No"}</span>;
 }
 
-export default function ParticipantsTable({ eventId, drawn, participants }: {
-  eventId: string; drawn: boolean; participants: AdminParticipant[];
+export default function ParticipantsTable({ eventId, drawn, participants, event }: {
+  eventId: string; drawn: boolean; participants: AdminParticipant[]; event: EventInfo;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
+  const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [allCopied, setAllCopied] = useState(false);
   const [manualCopy, setManualCopy] = useState<string | null>(null);
@@ -43,6 +45,20 @@ export default function ParticipantsTable({ eventId, drawn, participants }: {
     }
     setCopied(p.id);
     setTimeout(() => setCopied((c) => (c === p.id ? null : c)), 2000);
+  };
+
+  /** Copies a ready-to-send invite with this person's link, budget and date. */
+  const copyMessage = async (p: AdminParticipant) => {
+    if (!p.token) return;
+    const text = inviteMessage(p.name, linkFor(p.token), event, drawn, localToday());
+    setManualCopy(null);
+    if (!(await copyText(text))) {
+      setManualCopy(text);
+      return;
+    }
+    toast(`Copied message for ${p.name}. Paste it in their Teams chat.`);
+    setCopiedMsg(p.id);
+    setTimeout(() => setCopiedMsg((c) => (c === p.id ? null : c)), 2000);
   };
 
   /** Copies "Name: link" for everyone, one per line, ready to paste into Teams or a notes file. */
@@ -79,7 +95,7 @@ export default function ParticipantsTable({ eventId, drawn, participants }: {
       {manualCopy !== null && (
         <div className="field">
           <label htmlFor="all-links">Clipboard is blocked. Select all and copy:</label>
-          <textarea id="all-links" readOnly rows={Math.min(12, participants.length + 1)} value={manualCopy}
+          <textarea id="all-links" readOnly rows={Math.min(12, Math.max(participants.length, manualCopy.split("\n").length) + 1)} value={manualCopy}
             onFocus={(e) => e.currentTarget.select()} autoFocus />
         </div>
       )}
@@ -111,9 +127,16 @@ export default function ParticipantsTable({ eventId, drawn, participants }: {
                 <td>
                   <div className="actions">
                     {p.token ? (
-                      <button type="button" className="btn small" onClick={() => copy(p)} aria-label={`Copy secret link for ${p.name}`}>
-                        {copied === p.id ? "✓ Copied" : "🔗 Copy link"}
-                      </button>
+                      <>
+                        <button type="button" className="btn small" onClick={() => copyMessage(p)}
+                          aria-label={`Copy a ready-to-send message with ${p.name}'s secret link`}
+                          title="Copies a friendly message with their link, budget and date">
+                          {copiedMsg === p.id ? "✓ Copied" : "✉️ Copy message"}
+                        </button>
+                        <button type="button" className="btn ghost small" onClick={() => copy(p)} aria-label={`Copy secret link for ${p.name}`}>
+                          {copied === p.id ? "✓ Copied" : "🔗 Link only"}
+                        </button>
+                      </>
                     ) : (
                       <span className="muted small">Link unreadable, make a new one →</span>
                     )}

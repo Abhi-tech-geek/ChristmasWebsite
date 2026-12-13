@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Leaderboard as LeaderboardData } from "@/lib/party";
 import { burstConfetti } from "@/components/confetti";
+import { playJingle } from "@/lib/sound";
 import Holly from "@/components/Holly";
 import Leaderboard from "@/components/Leaderboard";
 
@@ -27,6 +28,7 @@ export default function SantaReveal({ participantId, myName, santaName, guessNam
 
   const reveal = () => {
     setShown(true);
+    playJingle();
     try { localStorage.setItem(key, "1"); } catch { /* ignore */ }
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const r = btnRef.current?.getBoundingClientRect();
@@ -58,7 +60,7 @@ export default function SantaReveal({ participantId, myName, santaName, guessNam
               <span aria-hidden="true">{correct ? "✅" : "🙈"}</span>
               <span>
                 {correct
-                  ? <>You guessed <strong>{guessName}</strong>. Spot on, {myName.split(" ")[0]}! You&apos;re a super sleuth.</>
+                  ? <>You guessed <strong>{guessName}</strong>. Spot on, {myName}! You&apos;re a super sleuth.</>
                   : <>You guessed <strong>{guessName}</strong>. Not this time!</>}
               </span>
             </div>
