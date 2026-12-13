@@ -205,7 +205,7 @@ export type ParticipantView = {
 export async function findParticipantByToken(token: string): Promise<ParticipantView | null> {
   const { data, error } = await db()
     .from("participants")
-    .select("id, event_id, name, revealed_at, guess_id, events(name, budget_inr, exchange_date, pairs_generated_at, santas_revealed_at)")
+    .select("id, event_id, name, revealed_at, guess_id, events(name, budget_inr, exchange_date, pairs_generated_at, santas_revealed_at), wishlist_items(title, note, url, position)")
     .eq("token_hash", hashToken(token))
     .maybeSingle();
   fail(error, "findParticipantByToken");
@@ -217,7 +217,8 @@ export async function findParticipantByToken(token: string): Promise<Participant
     revealed: !!data.revealed_at,
     guessId: data.guess_id ?? null,
     event: data.events as unknown as ParticipantView["event"],
-    wishlist: await getWishlist(data.id),
+    // Fetched in the same query as the participant: one database round trip instead of two.
+    wishlist: sortWishes(data.wishlist_items as WishRow[]),
   };
 }
 
@@ -247,17 +248,22 @@ export async function saveWishlist(participantId: string, items: WishlistItemInp
 
 export type Match = { name: string; wishlist: WishlistItem[] };
 
+type WishRow = WishlistItem & { position: number };
+/** Orders embedded wishlist rows and strips the position column. */
+const sortWishes = (rows: WishRow[] | null | undefined): WishlistItem[] =>
+  [...(rows ?? [])].sort((a, b) => a.position - b.position).map(({ title, note, url }) => ({ title, note, url }));
+
 /** Returns ONLY this participant's receiver. */
 export async function getMatch(participantId: string): Promise<Match | null> {
   const { data, error } = await db()
     .from("assignments")
-    .select("receiver_id, receiver:participants!assignments_receiver_id_fkey(name)")
+    .select("receiver:participants!assignments_receiver_id_fkey(name, wishlist_items(title, note, url, position))")
     .eq("giver_id", participantId)
     .maybeSingle();
   fail(error, "getMatch");
   if (!data) return null;
-  const receiver = data.receiver as unknown as { name: string } | null;
-  return { name: receiver?.name ?? "?", wishlist: await getWishlist(data.receiver_id) };
+  const receiver = data.receiver as unknown as { name: string; wishlist_items: WishRow[] } | null;
+  return { name: receiver?.name ?? "?", wishlist: sortWishes(receiver?.wishlist_items) };
 }
 
 export async function markRevealed(participantId: string) {

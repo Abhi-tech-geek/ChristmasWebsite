@@ -14,8 +14,9 @@ export type ParticipantAuth =
  *  - unknown tokens count against a much smaller per-IP "miss" budget.
  */
 export async function authenticateToken(token: unknown): Promise<ParticipantAuth> {
-  if (!(await hit(BUCKETS.tokenRoute))) return { status: "rate_limited" };
-  if (await isBlocked(BUCKETS.tokenMiss)) return { status: "rate_limited" };
+  // Independent checks, so run them side by side (each is a database round trip).
+  const [allowed, blocked] = await Promise.all([hit(BUCKETS.tokenRoute), isBlocked(BUCKETS.tokenMiss)]);
+  if (!allowed || blocked) return { status: "rate_limited" };
 
   const participant = isWellFormedToken(token) ? await findParticipantByToken(token) : null;
   if (!participant) {
