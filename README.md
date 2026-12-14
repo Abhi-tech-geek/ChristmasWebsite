@@ -50,7 +50,14 @@
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/admin.jpg" alt="Organiser progress card: 72% ready, next step, counts for opened link, wishlists, revealed and guesses, and a Needs a nudge list with Copy reminder buttons" width="400"><br><sub><b>Progress at a glance + one-click reminders</b></sub></td>
+    <td align="center" width="50%"><img src="docs/images/gift-ideas.jpg" alt="Gift ideas within a 1,000 rupee budget, in category tabs (food and drinks, gadgets, home and desk, fun and games, self-care, books), each with a rough price and Amazon, Flipkart and Myntra links" width="400"><br><sub><b>Gift ideas that fit the budget</b></sub></td>
+    <td align="center" width="50%"><img src="docs/images/gift-ready.jpg" alt="Match card for Vikram Singh with a green Gift ready banner and Undo button above his wishlist" width="400"><br><sub><b>Tick off "I've bought the gift"</b></sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/admin.jpg" alt="Organiser progress card: 72% ready, next step, counts for opened link, wishlists, revealed, gifts ready and guesses, and a Needs a nudge list with Copy reminder buttons" width="400"><br><sub><b>Progress at a glance + one-click reminders</b></sub></td>
     <td align="center" width="50%"><img src="docs/images/admin-links.jpg" alt="Participant list with opened, wishlist and revealed status and Copy message, Link only and New link buttons for each person" width="400"><br><sub><b>Send each person a ready-made message</b></sub></td>
   </tr>
 </table>
