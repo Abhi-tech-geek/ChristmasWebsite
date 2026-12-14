@@ -5,6 +5,7 @@ import { createSecretSantaCycle, MIN_PARTICIPANTS } from "../assignment";
 import type { WishlistItemInput } from "../validation";
 import { computeLeaderboard, PHOTO_EXT, type Leaderboard, type PhotoMime } from "../party";
 import { signedPhotoUrl } from "./photoUrl";
+import { retentionCutoff, utcToday } from "../privacy";
 
 const PHOTO_BUCKET = "gift-photos";
 
@@ -86,6 +87,17 @@ export async function deleteEvent(eventId: string) {
   await removePhotoFiles((photos ?? []).map((p) => p.storage_path as string));
   const { error } = await db().from("events").delete().eq("id", eventId);
   fail(error, "deleteEvent");
+}
+
+/**
+ * Deletes every event (people, wishlists, pairs, guesses, photos) whose retention period has ended.
+ * Safe to run any time and as often as you like: it only touches events past their deletion date.
+ */
+export async function purgeExpiredEvents(): Promise<number> {
+  const { data, error } = await db().from("events").select("id").lte("exchange_date", retentionCutoff(utcToday()));
+  fail(error, "purgeExpiredEvents");
+  for (const { id } of data ?? []) await deleteEvent(id as string);
+  return data?.length ?? 0;
 }
 
 export async function listParticipantsForAdmin(eventId: string): Promise<AdminParticipant[]> {

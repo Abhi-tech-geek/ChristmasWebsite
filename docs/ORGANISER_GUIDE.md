@@ -17,7 +17,7 @@ Your site is online ([setup guide](SETUP_GUIDE.md)). Here's how to run a smooth 
 Open `/admin`, log in and fill in **Create an event**: a name (e.g. *Team Secret Santa 2026*), the budget in ₹ and the exchange date. Everyone sees these, plus a countdown.
 
 ### 2. Add everyone
-Paste names into **Add participants**, one per line (or separated by commas). Use names people will recognise, like "Priya S", if two people share a first name.
+Paste names into **Add participants**, one per line (or separated by commas). Use names people will recognise, like "Priya S", if two people share a first name. **Names only:** the app refuses anything that looks like an email address or phone number, because it never needs contact details.
 
 ### 3. Draw names
 Click **🎲 Generate Pairs** (you need at least 3 people). Everyone gets exactly one person to gift, nobody gets themselves, and there are no swaps (A→B and B→A).
@@ -43,6 +43,9 @@ You can't see who got whom: that stays secret, even from you.
 - **After the gifts are handed out:** click **🎉 Start the party**. Everyone can now tap **Reveal my Santa** to see who gave them their gift and whether their guess was right. A **🏆 Super sleuths** list shows who guessed correctly. Guesses lock at this point.
 - **📸 Gift photo wall:** opens with the party. Each person can post one photo of the gift they got, with a caption. You can remove any photo from your dashboard.
 - Clicked it too early? **Undo party** hides the Santas again and reopens guessing.
+
+### After the exchange: automatic clean-up 🗑️
+Everything in an event (names, wishlists, pairs, guesses and photos) is **deleted automatically 30 days after the exchange date**. The date is shown on your event list and at the top of each event, and participants see it in the **🔒 Your data & privacy** note on their page. Links stop working from that day. Want it gone sooner? Use **Danger zone → Delete event** any time.
 
 ### 7. Fix problems
 | Problem | Fix |

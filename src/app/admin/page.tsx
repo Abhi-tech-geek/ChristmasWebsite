@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import Link from "next/link";
 import { isAdmin } from "@/lib/server/auth";
 import { getSetupStatus } from "@/lib/server/setup";
 import SetupChecklist from "./SetupChecklist";
-import { listEvents } from "@/lib/server/data";
+import { listEvents, purgeExpiredEvents } from "@/lib/server/data";
+import { deletionDate } from "@/lib/privacy";
+import { formatExchangeDate } from "@/lib/messages";
 import { formatInr } from "@/lib/shopping";
 import Holly from "@/components/Holly";
 import LoginForm from "./LoginForm";
@@ -34,6 +37,8 @@ export default async function AdminPage() {
     );
   }
 
+  // Backup for the daily cleanup job: clear out events past their deletion date after this page is sent.
+  after(() => purgeExpiredEvents().catch(() => { /* retried by the next visit or the daily job */ }));
   const events = await listEvents();
 
   return (
@@ -71,6 +76,7 @@ export default async function AdminPage() {
                   <div className="muted small" style={{ marginTop: 4 }}>
                     💰 {formatInr(e.budget_inr)} · 📅 {e.exchange_date} · 👥 {e.participant_count} participant{e.participant_count === 1 ? "" : "s"}
                   </div>
+                  <div className="muted small">🗑️ Auto-deletes on {formatExchangeDate(deletionDate(e.exchange_date))}</div>
                 </Link>
               </li>
             ))}

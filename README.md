@@ -36,6 +36,7 @@
 - **Wishlists that help.** Every wish comes with Amazon.in, Flipkart and Myntra search links capped at your ₹ budget.
 - **Free to run.** It fits comfortably in the free tiers of Supabase and Vercel.
 - **Corporate-network friendly.** No third-party scripts, fonts, CDNs or analytics.
+- **Privacy by design.** Names only (emails and phone numbers are refused), no participant accounts, and everything is **deleted automatically 30 days after the exchange**.
 
 ## See it in action
 
@@ -116,7 +117,7 @@ npm run check                # typecheck + tests
 The [Organiser guide](docs/ORGANISER_GUIDE.md) has a suggested timeline and copy-paste messages for Teams, Slack or WhatsApp. The basics:
 
 1. Go to `/admin`, log in and click **Create event**.
-2. Paste everyone's names, one per line.
+2. Paste everyone's names, one per line. Names or nicknames only: the app refuses emails and phone numbers.
 3. Click **🎲 Generate Pairs** (you need at least 3 people).
 4. Send each person **only their own link** using **✉️ Copy message** (a ready-to-send message with their link, budget and date), or grab them all with **📋 Copy all links**.
 5. Watch the **📊 Progress** card: % ready, the next step, and who **needs a nudge**. **📋 Copy reminder** gives you a message listing only what that person has left, with their own link.
@@ -155,11 +156,13 @@ Draws, resets, wishlist saves and guesses each run as a single Postgres function
 | Admin session | HMAC-signed `__Host-` cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, valid 8 hours. Password checks are constant-time. |
 | Input | Text is sanitised and length-capped. Links must be http(s), checked in the app, the database and at render, and open with `rel="noopener noreferrer"`. |
 | Headers | Nonce-based CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS, `no-store` on private pages. |
-| Privacy | `noindex` meta, `X-Robots-Tag` and a disallow-all `robots.txt`. No analytics. Link previews (e.g. Teams unfurling) don't count as "opened". |
+| Privacy | Stores names only, never emails or phone numbers (they're refused). Everything in an event is **deleted 30 days after the exchange** by a daily job (`/api/cleanup`, scheduled in `vercel.json`), and links stop working from that day even before it runs. Each participant page explains what's stored and who sees it. `noindex` meta, `X-Robots-Tag` and a disallow-all `robots.txt`. No analytics. Link previews (e.g. Teams unfurling) don't count as "opened". |
 
 Found a problem? See [SECURITY.md](SECURITY.md).
 
 ## FAQ
+
+**What happens to our data?** Only names (as the organiser types them), wishlists, guesses and optional gift photos are stored, in the organiser's own Supabase project. There are no participant accounts, emails or phone numbers. Everything is deleted automatically 30 days after the exchange, or straight away with **Delete event**.
 
 **Can the organiser cheat?** The organiser holds every link, so they *could* open someone's page. The app never shows pairs by default, and viewing them needs the password again. For a fully blind draw, ask someone who isn't playing to run the admin.
 
@@ -179,10 +182,11 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 ```
 supabase/migrations/   schema, RLS lockdown, transactional functions
 src/proxy.ts           per-request CSP nonce
-vercel.json            server region (keep it next to your database)
+vercel.json            server region (keep it next to your database), daily clean-up job
 src/lib/assignment.ts  Sattolo draw (pure, unit-tested)
 src/lib/party.ts       photo type check, guess leaderboard (pure, unit-tested)
 src/lib/messages.ts    invite and reminder messages (pure, unit-tested)
+src/lib/privacy.ts     30-day deletion dates, email/phone check for names (pure, unit-tested)
 src/lib/sound.ts       sleigh-bell sounds made with Web Audio, snow/sound switches
 src/lib/validation.ts  sanitising and validation
 src/lib/shopping.ts    store links, gift ideas, ₹ formatting
@@ -190,6 +194,7 @@ src/lib/server/        Supabase client, crypto, auth, rate limits, data access
 src/app/admin/         organiser pages, progress dashboard, reminders, server actions
 src/app/s/[token]/     participant page, wishlist, reveal, guess, Santa reveal, photo wall
 src/app/photo/[id]/    serves gift photos behind signed, expiring links
+src/app/api/cleanup/   deletes events 30 days after their exchange (run daily by Vercel Cron)
 src/components/        snow, garland, confetti, toast, countdown, leaderboard, photo grid
 src/fonts/             self-hosted Fraunces and Nunito (SIL OFL)
 tests/                 Vitest suites

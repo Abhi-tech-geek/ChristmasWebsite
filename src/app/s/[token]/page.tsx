@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { authenticateToken } from "@/lib/server/participantAuth";
 import { getLeaderboard, getMatch, getMySanta, listGuessOptions, listPhotos } from "@/lib/server/data";
 import { formatInr } from "@/lib/shopping";
+import PrivacyNote from "@/components/PrivacyNote";
 import Countdown from "@/components/Countdown";
 import ParticipantApp from "./ParticipantApp";
 import GuessSanta from "./GuessSanta";
@@ -73,6 +74,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
         initialMatch={match}
       />
       {drawn && !party && <GuessSanta token={token} options={options} initialGuessId={p.guessId} />}
+      <PrivacyNote exchangeDate={p.event.exchange_date} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { checkAdminPassword, endAdminSession, isAdmin, startAdminSession } from 
 import { BUCKETS, hit, isBlocked } from "@/lib/server/rateLimit";
 import * as data from "@/lib/server/data";
 import { isUuid, parseParticipantNames, validateEventInput } from "@/lib/validation";
+import { checkNamesForContactInfo } from "@/lib/privacy";
 
 export type ActionState = { ok: boolean; error?: string; message?: string } | null;
 
@@ -78,6 +79,9 @@ export async function addParticipantsAction(eventId: string, _prev: ActionState,
   if (!isUuid(eventId)) return { ok: false, error: "Invalid event." };
   const names = parseParticipantNames(formData.get("names"));
   if (!names.length) return { ok: false, error: "Enter at least one name." };
+  // Data minimisation: only names are stored, never emails or phone numbers.
+  const contactError = checkNamesForContactInfo(names);
+  if (contactError) return { ok: false, error: contactError };
   return adminMutation(`/admin/events/${eventId}`, async () => {
     const n = await data.addParticipants(eventId, names);
     return `Added ${n} participant${n === 1 ? "" : "s"}.`;

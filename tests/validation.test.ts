@@ -45,10 +45,12 @@ describe("misc validation", () => {
     expect(parseParticipantNames("Asha\nRavi, asha\n\n  Meera ")).toEqual(["Asha", "Ravi", "Meera"]);
   });
   it("validates event input", () => {
-    expect(validateEventInput({ name: "Xmas", budget: "500", date: "2026-12-24" }).ok).toBe(true);
-    expect(validateEventInput({ name: "Xmas", budget: "5.5", date: "2026-12-24" }).ok).toBe(false);
-    expect(validateEventInput({ name: "", budget: "500", date: "2026-12-24" }).ok).toBe(false);
-    expect(validateEventInput({ name: "Xmas", budget: "500", date: "24/12/2026" }).ok).toBe(false);
+    expect(validateEventInput({ name: "Xmas", budget: "500", date: "2099-12-24" }).ok).toBe(true);
+    expect(validateEventInput({ name: "Xmas", budget: "5.5", date: "2099-12-24" }).ok).toBe(false);
+    expect(validateEventInput({ name: "", budget: "500", date: "2099-12-24" }).ok).toBe(false);
+    expect(validateEventInput({ name: "Xmas", budget: "500", date: "24/12/2099" }).ok).toBe(false);
+    // Already past the 30-day retention window: it would be deleted straight away.
+    expect(validateEventInput({ name: "Xmas", budget: "500", date: "2020-12-24" }).ok).toBe(false);
   });
   it("checks token format", () => {
     expect(isWellFormedToken("a".repeat(43))).toBe(true);

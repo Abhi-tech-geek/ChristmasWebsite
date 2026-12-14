@@ -6,6 +6,8 @@ import { getEvent, getLeaderboard, listParticipantsForAdmin, listPhotos } from "
 import { formatInr } from "@/lib/shopping";
 import { isUuid } from "@/lib/validation";
 import { MIN_PARTICIPANTS } from "@/lib/assignment";
+import { deletionDate } from "@/lib/privacy";
+import { formatExchangeDate } from "@/lib/messages";
 import Countdown from "@/components/Countdown";
 import Holly from "@/components/Holly";
 import EventForm from "../../EventForm";
@@ -56,6 +58,9 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
           <span className="pill glass gold">💰 {formatInr(event.budget_inr)}</span>
           <span className="pill glass">📅 {event.exchange_date}</span>
           <Countdown date={event.exchange_date} />
+          <span className="pill glass" title="Everything in this event (people, wishlists, pairs, guesses, photos) is deleted automatically 30 days after the exchange">
+            🗑️ Auto-deletes {formatExchangeDate(deletionDate(event.exchange_date))}
+          </span>
         </div>
       </header>
 

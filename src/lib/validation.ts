@@ -1,3 +1,5 @@
+import { isPastRetention, RETENTION_DAYS, utcToday } from "./privacy";
+
 export const MAX_WISHLIST_ITEMS = 5;
 export const LIMITS = {
   eventName: 100,
@@ -86,6 +88,9 @@ export function validateEventInput(input: {
   const date = typeof input.date === "string" ? input.date : "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + "T00:00:00Z"))) {
     return { ok: false, error: "Please choose a valid exchange date." };
+  }
+  if (isPastRetention(date, utcToday())) {
+    return { ok: false, error: `That date is more than ${RETENTION_DAYS} days ago. Events are deleted ${RETENTION_DAYS} days after the exchange, so pick a later date.` };
   }
   return { ok: true, value: { name, budgetInr, exchangeDate: date } };
 }

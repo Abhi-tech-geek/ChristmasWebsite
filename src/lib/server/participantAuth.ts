@@ -3,6 +3,7 @@ import { BUCKETS, hit, isBlocked } from "./rateLimit";
 import { sha256Hex } from "./crypto";
 import { findParticipantByToken, type ParticipantView } from "./data";
 import { isWellFormedToken } from "../validation";
+import { isPastRetention, utcToday } from "../privacy";
 
 export type ParticipantAuth =
   | { status: "ok"; participant: ParticipantView }
@@ -31,5 +32,7 @@ export async function authenticateToken(token: unknown): Promise<ParticipantAuth
     await hit(BUCKETS.tokenMiss);
     return { status: "not_found" };
   }
+  // Past its deletion date: treat as gone even before the cleanup job has run.
+  if (isPastRetention(participant.event.exchange_date, utcToday())) return { status: "not_found" };
   return { status: "ok", participant };
 }
