@@ -6,6 +6,7 @@ import { burstConfetti } from "@/components/confetti";
 import { playJingle, playShake, unlockAudio } from "@/lib/sound";
 import Holly from "@/components/Holly";
 import MatchDetails from "./MatchDetails";
+import GiftBought from "./GiftBought";
 import { revealAction } from "./actions";
 
 type Phase = "idle" | "shaking" | "open" | "revealed";
@@ -37,8 +38,9 @@ function GiftBox() {
   );
 }
 
-export default function Reveal({ token, budget, drawn, initialMatch, onRevealed }: {
+export default function Reveal({ token, budget, drawn, initialMatch, onRevealed, onGiftChange }: {
   token: string; budget: number; drawn: boolean; initialMatch: Match | null; onRevealed: () => void;
+  onGiftChange: (bought: boolean) => void;
 }) {
   const [match, setMatch] = useState<Match | null>(initialMatch);
   const [phase, setPhase] = useState<Phase>(initialMatch ? "revealed" : "idle");
@@ -110,6 +112,7 @@ export default function Reveal({ token, budget, drawn, initialMatch, onRevealed 
             {hidden ? "👀 Show name" : "🙈 Hide name"}
           </button>
         </div>
+        <GiftBought token={token} initial={match.giftBought} onChange={onGiftChange} />
         <hr className="divider" />
         <MatchDetails match={match} budget={budget} />
       </section>

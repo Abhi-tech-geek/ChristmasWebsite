@@ -2,7 +2,7 @@
 
 import { authenticateToken } from "@/lib/server/participantAuth";
 import {
-  deletePhoto, getMatch, getWishlist, listPhotos, markOpened, markRevealed, savePhoto, saveWishlist, setGuess,
+  deletePhoto, getMatch, getWishlist, listPhotos, markOpened, markRevealed, savePhoto, saveWishlist, setGiftBought, setGuess,
   type Match, type Photo, type WishlistItem,
 } from "@/lib/server/data";
 import { BUCKETS, hit } from "@/lib/server/rateLimit";
@@ -49,6 +49,21 @@ export async function revealAction(token: string): Promise<{ ok: true; match: Ma
     if (!match) return { ok: false, error: "The names haven't been drawn yet. Check back soon!" };
     await markRevealed(auth.participant.id);
     return { ok: true, match };
+  } catch {
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+}
+
+export async function setGiftBoughtAction(token: string, bought: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+  const auth = await authenticateToken(token);
+  if (auth.status !== "ok") return { ok: false, error: authError(auth.status) };
+  if (typeof bought !== "boolean") return { ok: false, error: "Invalid request." };
+  if (!auth.participant.revealed) return { ok: false, error: "Reveal your match first." };
+  try {
+    if (!(await setGiftBought(auth.participant.id, bought))) {
+      return { ok: false, error: "The names haven't been drawn yet. Check back soon!" };
+    }
+    return { ok: true };
   } catch {
     return { ok: false, error: "Something went wrong. Please try again." };
   }

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { checkEnv, type EnvCheck } from "../setupCheck";
 import { db } from "./db";
 
-export type DbStatus = "ok" | "missing_tables" | "bad_key" | "unreachable" | "skipped";
+export type DbStatus = "ok" | "missing_tables" | "needs_update" | "bad_key" | "unreachable" | "skipped";
 export type SetupStatus = { ready: boolean; env: EnvCheck[]; db: DbStatus };
 
 /** Used by /admin to guide first-time setup. Never exposes setting values. */
@@ -24,6 +24,15 @@ export async function getSetupStatus(): Promise<SetupStatus> {
       else if (code === "42501" || http === 401 || http === 403 || /api key|jwt/i.test(error?.message ?? "")) status = "bad_key";
       else status = "unreachable";
       console.error("setup check:", code, http, error?.message);
+    }
+    if (status === "ok") {
+      // Later migrations (0002, 0003) add columns: an older database is reachable but needs updating.
+      const { error: newer } = await db().from("assignments").select("gift_bought_at").limit(1);
+      const { error: party } = await db().from("gift_photos").select("id").limit(1);
+      if (newer || party) {
+        status = "needs_update";
+        console.error("setup check: database needs update:", newer?.message ?? party?.message);
+      }
     }
   } catch (e) {
     console.error("setup check failed", e);

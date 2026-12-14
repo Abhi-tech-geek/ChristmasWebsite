@@ -1,8 +1,8 @@
 /** Ready-to-paste messages the organiser sends on Teams. Pure, so it is unit-tested. */
 
 export type EventInfo = { name: string; budget: number; date: string };
-export type Progress = { opened: boolean; revealed: boolean; wishlistFilled: boolean };
-export type PendingStep = "open" | "reveal" | "wishlist";
+export type Progress = { opened: boolean; revealed: boolean; wishlistFilled: boolean; giftBought?: boolean };
+export type PendingStep = "open" | "reveal" | "wishlist" | "gift";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -57,12 +57,16 @@ export function inviteMessage(name: string, link: string, event: EventInfo, draw
   ].join("\n");
 }
 
-/** What this person still has to do, most important first. "open" already covers revealing. */
-export function pendingSteps(p: Progress, drawn: boolean): PendingStep[] {
+/**
+ * What this person still has to do, most important first. "open" already covers revealing.
+ * `giftsDue` (names drawn, party not started) adds buying the gift once they know who it's for.
+ */
+export function pendingSteps(p: Progress, drawn: boolean, giftsDue = false): PendingStep[] {
   const steps: PendingStep[] = [];
   if (!p.opened) steps.push("open");
   else if (drawn && !p.revealed) steps.push("reveal");
   if (!p.wishlistFilled) steps.push("wishlist");
+  if (giftsDue && p.revealed && !p.giftBought) steps.push("gift");
   return steps;
 }
 
@@ -70,11 +74,13 @@ const STEP_TEXT: Record<PendingStep, string> = {
   open: "Open your link and find out who you're gifting",
   reveal: "Reveal who you're gifting (you haven't unwrapped your match yet)",
   wishlist: "Add a few wishlist ideas so your Santa gets it right",
+  gift: "Get your gift (there are ideas within budget on your page), then tap \"I've bought the gift\"",
 };
 export const STEP_LABEL: Record<PendingStep, string> = {
   open: "Hasn't opened link",
   reveal: "Hasn't revealed",
   wishlist: "No wishlist",
+  gift: "Gift not bought",
 };
 
 /** Friendly nudge listing only what this person still has to do. */

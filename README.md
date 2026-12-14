@@ -61,7 +61,8 @@
 - A personal greeting, a countdown to the exchange and a progress tracker
 - Wishlist of up to 5 items, each with a title, an optional note and an optional product link, editable anytime
 - A big reveal: the gift box shakes, the lid pops, light rays and confetti fly, and a name card rises out
-- After the reveal: the receiver's wishlist with store search links within budget, or gift ideas if their list is still empty
+- After the reveal: the receiver's wishlist with store search links within budget, plus **gift ideas by category** (food, gadgets, home, games, self-care, books) that fit the budget
+- **🛍️ "I've bought the gift"** tick, so the organiser sees who's ready (never what the gift is)
 - The reveal is remembered, and a **Hide name** button keeps it safe from office neighbours
 - Falling snow and little sleigh-bell sounds on the big moments, each with an on/off switch (❄️ 🔔) remembered per device
 
@@ -69,7 +70,7 @@
 - Password-protected admin with multiple events (name, ₹ budget, exchange date)
 - Add names in bulk, draw pairs in one click, regenerate or reset any time
 - **✉️ Copy message:** a ready-to-send Teams message with the person's link, budget and date (or copy just the link, or all links at once)
-- **📊 Progress dashboard:** % ready, the next step to take, and counts for opened link, wishlist, revealed, guesses and photos. **Who got whom stays hidden**, except in a password-protected danger zone.
+- **📊 Progress dashboard:** % ready, the next step to take, and counts for opened link, wishlist, revealed, gifts ready, guesses and photos. **Who got whom stays hidden**, except in a password-protected danger zone.
 - **🔔 Needs a nudge:** everyone with something left to do, each with a personal reminder message ready to copy
 - **New link** for a person whose link leaked. The old one stops working instantly.
 
@@ -88,7 +89,7 @@
 
 **New to this? Follow the [step-by-step setup guide](docs/SETUP_GUIDE.md)** ([Hinglish](docs/SETUP_GUIDE.hi.md)). No coding needed. In short:
 
-1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and then [`0002_party.sql`](supabase/migrations/0002_party.sql) in its **SQL Editor**.
+1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) then [`0002_party.sql`](supabase/migrations/0002_party.sql), then [`0003_gift_bought.sql`](supabase/migrations/0003_gift_bought.sql) in its **SQL Editor**. Updating an older install? Run the ones you haven't yet; `/admin` tells you if the database needs an update.
 2. **Website:** click **Deploy with Vercel** above and fill in four variables:
 
    | Variable | What to put |
@@ -140,7 +141,7 @@ events          id, name, budget_inr, exchange_date, pairs_generated_at, santas_
 participants    id, event_id, name, token_hash (SHA-256), token_encrypted (AES-256-GCM),
                 opened_at, revealed_at, wishlist_updated_at, guess_id, guessed_at
 wishlist_items  participant_id, position 0–4 (max 5), title, note, url (http/https only)
-assignments     event_id, giver_id (unique), receiver_id (unique), CHECK giver ≠ receiver
+assignments     event_id, giver_id (unique), receiver_id (unique), gift_bought_at, CHECK giver ≠ receiver
 gift_photos     event_id, participant_id (unique: one photo each), storage_path, mime_type, caption
 rate_limits     key, count, window_start
 ```

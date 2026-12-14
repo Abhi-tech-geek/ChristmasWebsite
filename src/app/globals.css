@@ -610,6 +610,7 @@ select {
 .tag.open { background: #fde4e6; color: var(--red-deep); }
 .tag.reveal { background: var(--gold-soft); color: var(--gold-ink); }
 .tag.wishlist { background: #e6eff5; color: #1f4f6a; }
+.tag.gift { background: var(--green-soft); color: var(--green-ink); }
 @media (max-width: 480px) {
   .dash-top { gap: 14px; }
   .ring { --size: 92px; }
@@ -641,6 +642,30 @@ select {
 .privacy-note summary { font-size: 16px; color: var(--green-ink); }
 .privacy-note ul { margin: 10px 0 2px; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; color: var(--ink-soft); }
 .privacy-note strong { color: var(--ink); }
+
+/* Gift ideas by category */
+.gift-ideas { margin-top: 10px; }
+.idea-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.idea-tab {
+  flex: none; cursor: pointer; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; font-weight: 800;
+  background: var(--cream-2); color: var(--ink-soft); border: 1.5px solid transparent; transition: background 0.15s, color 0.15s;
+}
+.idea-tab:hover { background: var(--gold-soft); color: var(--gold-ink); }
+.idea-tab.on { background: var(--green); color: var(--white); }
+.idea-tab:focus-visible { outline: none; box-shadow: var(--focus); }
+.idea-list { margin-top: 4px; }
+.idea-price { font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.more-ideas { margin-top: 14px; border-top: 1px dashed #e6d3b3; padding-top: 12px; }
+.more-ideas summary { color: var(--green-ink); }
+
+/* "I've bought the gift" */
+.gift-bought {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; text-align: left;
+  margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--cream-2); border: 1.5px dashed #e2cfa8;
+}
+.gift-bought p { margin: 0; font-size: 15px; flex: 1 1 220px; }
+.gift-bought.done { background: var(--green-soft); border: 1.5px solid #b9d7c2; color: var(--green-ink); }
+.gift-bought .alert { flex-basis: 100%; margin: 4px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

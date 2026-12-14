@@ -1,6 +1,7 @@
 import type { Match } from "@/lib/server/data";
-import { formatInr, genericGiftIdeas } from "@/lib/shopping";
-import WishItemView, { ShopChips } from "@/components/WishItemView";
+import { formatInr } from "@/lib/shopping";
+import WishItemView from "@/components/WishItemView";
+import GiftIdeas from "@/components/GiftIdeas";
 
 export default function MatchDetails({ match, budget }: { match: Match; budget: number }) {
   // Full name: a first word alone can be a title ("Dr.") or a shared first name.
@@ -17,6 +18,10 @@ export default function MatchDetails({ match, budget }: { match: Match; budget: 
             <li key={i}><WishItemView item={item} index={i} budget={budget} /></li>
           ))}
         </ul>
+        <details className="more-ideas">
+          <summary>💡 Want more ideas? Gifts under {formatInr(budget)}</summary>
+          <GiftIdeas budget={budget} />
+        </details>
       </div>
     );
   }
@@ -25,17 +30,9 @@ export default function MatchDetails({ match, budget }: { match: Match; budget: 
     <div className="fade-in" style={{ textAlign: "left" }}>
       <div className="alert info">
         <span aria-hidden="true">📭</span>
-        <span>{name} hasn&apos;t added a wishlist yet, check back later. Meanwhile, here are a few ideas within {formatInr(budget)}:</span>
+        <span>{name} hasn&apos;t added a wishlist yet, check back later. Meanwhile, here are some ideas within {formatInr(budget)}:</span>
       </div>
-      <ul className="wish-list stagger">
-        {genericGiftIdeas(budget).map((idea) => (
-          <li key={idea} className="wish-item">
-            <span className="wish-num idea" aria-hidden="true">💡</span>
-            <div className="title">{idea}</div>
-            <ShopChips query={idea} budget={budget} />
-          </li>
-        ))}
-      </ul>
+      <GiftIdeas budget={budget} />
     </div>
   );
 }

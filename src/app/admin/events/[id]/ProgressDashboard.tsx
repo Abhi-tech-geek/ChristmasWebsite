@@ -29,10 +29,12 @@ export default function ProgressDashboard({ participants, drawn, party, photos, 
   const wishlist = count((p) => p.wishlistFilled);
   const revealed = count((p) => p.revealed);
   const guessed = count((p) => p.guessed);
+  const bought = count((p) => p.giftBought);
+  const giftsDue = drawn && !party;
 
-  // Readiness: each person opens, reveals (once drawn) and writes a wishlist.
-  const steps = drawn ? 3 : 2;
-  const done = opened + wishlist + (drawn ? revealed : 0);
+  // Readiness: each person opens, writes a wishlist and, once drawn, reveals and buys their gift.
+  const steps = drawn ? 4 : 2;
+  const done = opened + wishlist + (drawn ? revealed + bought : 0);
   const ready = total ? Math.round((done / (total * steps)) * 100) : 0;
 
   let next: string;
@@ -41,6 +43,7 @@ export default function ProgressDashboard({ participants, drawn, party, photos, 
   else if (opened < total) next = `${total - opened} ${total - opened === 1 ? "person hasn't" : "people haven't"} opened their link yet. Send them a reminder below.`;
   else if (revealed < total) next = `${total - revealed} still ${total - revealed === 1 ? "has" : "have"} to reveal their match.`;
   else if (wishlist < total) next = `${total - wishlist} ${total - wishlist === 1 ? "person still needs" : "people still need"} a wishlist.`;
+  else if (giftsDue && bought < total) next = `${total - bought} ${total - bought === 1 ? "Santa still needs" : "Santas still need"} to get their gift.`;
   else if (!party) next = "All set! 🎁 On exchange day, start the party below.";
   else next = `The party is on! 🎉 ${photos} gift ${photos === 1 ? "photo" : "photos"} on the wall so far.`;
 
@@ -62,11 +65,12 @@ export default function ProgressDashboard({ participants, drawn, party, photos, 
           <Stat icon="🔗" label="Opened link" value={opened} total={total} tone="green" />
           <Stat icon="📝" label="Wishlists" value={wishlist} total={total} tone="gold" />
           {drawn && <Stat icon="🎁" label="Revealed" value={revealed} total={total} tone="red" />}
+          {drawn && <Stat icon="🛍️" label="Gifts ready" value={bought} total={total} tone="green" />}
           {drawn && <Stat icon="🕵️" label="Guesses" value={guessed} total={total} tone="blue" />}
           {party && <Stat icon="📸" label="Photos" value={photos} total={total} tone="gold" />}
         </div>
       )}
-      {total > 0 && <Reminders participants={participants} drawn={drawn} event={event} />}
+      {total > 0 && <Reminders participants={participants} drawn={drawn} giftsDue={giftsDue} event={event} />}
     </section>
   );
 }

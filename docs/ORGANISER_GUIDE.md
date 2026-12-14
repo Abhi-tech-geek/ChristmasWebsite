@@ -33,7 +33,7 @@ Each person has their own secret link. **Send it privately**, never in a group c
 ### 5. Keep an eye on progress
 The **📊 Progress** card at the top of the event shows:
 - an overall **% ready** and the **next step** to take,
-- how many people have **opened their link**, **filled a wishlist**, **revealed their match** and **made a guess** (plus **photos** once the party starts),
+- how many people have **opened their link**, **filled a wishlist**, **revealed their match**, **got their gift** (Santas tick **🛍️ I've bought the gift** on their page; you never see what it is) and **made a guess** (plus **photos** once the party starts),
 - **🔔 Needs a nudge:** everyone who still has something to do. **📋 Copy reminder** copies a friendly message listing only what that person has left, with their own link. Send it privately.
 
 You can't see who got whom: that stays secret, even from you.

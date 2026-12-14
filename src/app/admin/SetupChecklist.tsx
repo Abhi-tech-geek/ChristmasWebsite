@@ -16,6 +16,10 @@ const DB_MESSAGES: Record<Exclude<SetupStatus["db"], "ok" | "skipped">, { title:
     title: "Database tables not found",
     fix: "In Supabase open SQL Editor → New query, paste the whole supabase/migrations/0001_init.sql file from the repo and click Run.",
   },
+  needs_update: {
+    title: "Your database needs an update",
+    fix: "A new version added features. In Supabase open SQL Editor → New query and run each of these files from the repo that you haven't run yet, in order: supabase/migrations/0002_party.sql, then 0003_gift_bought.sql. They're safe to run again.",
+  },
   bad_key: {
     title: "Supabase rejected the key",
     fix: "SUPABASE_SERVICE_ROLE_KEY must be the secret / service_role key (not the anon or publishable key), from the same project as SUPABASE_URL.",

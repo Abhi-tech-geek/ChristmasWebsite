@@ -29,6 +29,7 @@ export type AdminParticipant = {
   wishlistFilled: boolean;
   revealed: boolean;
   guessed: boolean;
+  giftBought: boolean;
 };
 
 export class UserError extends Error {}
@@ -103,7 +104,7 @@ export async function purgeExpiredEvents(): Promise<number> {
 export async function listParticipantsForAdmin(eventId: string): Promise<AdminParticipant[]> {
   const { data, error } = await db()
     .from("participants")
-    .select("id, name, token_encrypted, opened_at, revealed_at, guess_id, wishlist_items(count)")
+    .select("id, name, token_encrypted, opened_at, revealed_at, guess_id, wishlist_items(count), gift:assignments!assignments_giver_id_fkey(gift_bought_at)")
     .eq("event_id", eventId)
     .order("name", { ascending: true });
   fail(error, "listParticipantsForAdmin");
@@ -114,6 +115,7 @@ export async function listParticipantsForAdmin(eventId: string): Promise<AdminPa
     opened: !!p.opened_at,
     revealed: !!p.revealed_at,
     guessed: !!p.guess_id,
+    giftBought: boughtAt(p.gift),
     wishlistFilled: ((p.wishlist_items as { count: number }[])?.[0]?.count ?? 0) > 0,
   }));
 }
@@ -258,7 +260,13 @@ export async function saveWishlist(participantId: string, items: WishlistItemInp
   fail(error, "saveWishlist");
 }
 
-export type Match = { name: string; wishlist: WishlistItem[] };
+export type Match = { name: string; wishlist: WishlistItem[]; giftBought: boolean };
+
+/** The giver's pair row, embedded one-to-one (object) or, defensively, as a one-item array. */
+const boughtAt = (gift: unknown): boolean => {
+  const row = (Array.isArray(gift) ? gift[0] : gift) as { gift_bought_at?: string | null } | null | undefined;
+  return !!row?.gift_bought_at;
+};
 
 type WishRow = WishlistItem & { position: number };
 /** Orders embedded wishlist rows and strips the position column. */
@@ -269,13 +277,24 @@ const sortWishes = (rows: WishRow[] | null | undefined): WishlistItem[] =>
 export async function getMatch(participantId: string): Promise<Match | null> {
   const { data, error } = await db()
     .from("assignments")
-    .select("receiver:participants!assignments_receiver_id_fkey(name, wishlist_items(title, note, url, position))")
+    .select("gift_bought_at, receiver:participants!assignments_receiver_id_fkey(name, wishlist_items(title, note, url, position))")
     .eq("giver_id", participantId)
     .maybeSingle();
   fail(error, "getMatch");
   if (!data) return null;
   const receiver = data.receiver as unknown as { name: string; wishlist_items: WishRow[] } | null;
-  return { name: receiver?.name ?? "?", wishlist: sortWishes(receiver?.wishlist_items) };
+  return { name: receiver?.name ?? "?", wishlist: sortWishes(receiver?.wishlist_items), giftBought: !!data.gift_bought_at };
+}
+
+/** The giver ticks (or unticks) "I've bought the gift". Returns false if they have no pair yet. */
+export async function setGiftBought(participantId: string, bought: boolean): Promise<boolean> {
+  const { data, error } = await db()
+    .from("assignments")
+    .update({ gift_bought_at: bought ? new Date().toISOString() : null })
+    .eq("giver_id", participantId)
+    .select("giver_id");
+  fail(error, "setGiftBought");
+  return (data?.length ?? 0) > 0;
 }
 
 export async function markRevealed(participantId: string) {

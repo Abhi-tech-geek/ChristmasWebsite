@@ -14,11 +14,11 @@ type Props = {
   initialMatch: Match | null;
 };
 
-function Steps({ revealed, hasWishlist }: { revealed: boolean; hasWishlist: boolean }) {
+function Steps({ revealed, hasWishlist, giftBought }: { revealed: boolean; hasWishlist: boolean; giftBought: boolean }) {
   const steps = [
     { label: "Reveal your match", icon: "🎁", done: revealed },
     { label: "Add your wishlist", icon: "📝", done: hasWishlist },
-    { label: "Pick a gift", icon: "🛍️", done: false },
+    { label: "Pick a gift", icon: "🛍️", done: giftBought },
   ];
   const current = steps.findIndex((s) => !s.done);
   return (
@@ -36,6 +36,7 @@ function Steps({ revealed, hasWishlist }: { revealed: boolean; hasWishlist: bool
 export default function ParticipantApp({ token, budget, drawn, initialWishlist, initialMatch }: Props) {
   const [revealed, setRevealed] = useState(!!initialMatch);
   const [hasWishlist, setHasWishlist] = useState(initialWishlist.length > 0);
+  const [giftBought, setGiftBought] = useState(!!initialMatch?.giftBought);
 
   useEffect(() => {
     // Runs only in a real browser, so link-preview bots don't mark the link as opened.
@@ -44,8 +45,9 @@ export default function ParticipantApp({ token, budget, drawn, initialWishlist, 
 
   return (
     <>
-      <Steps revealed={revealed} hasWishlist={hasWishlist} />
-      <Reveal token={token} budget={budget} drawn={drawn} initialMatch={initialMatch} onRevealed={() => setRevealed(true)} />
+      <Steps revealed={revealed} hasWishlist={hasWishlist} giftBought={giftBought} />
+      <Reveal token={token} budget={budget} drawn={drawn} initialMatch={initialMatch}
+        onRevealed={() => setRevealed(true)} onGiftChange={setGiftBought} />
       <WishlistEditor token={token} initial={initialWishlist} onSaved={(n) => setHasWishlist(n > 0)} />
     </>
   );

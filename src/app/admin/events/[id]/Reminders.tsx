@@ -6,15 +6,15 @@ import { useToast } from "@/components/Toast";
 import { copyText, localToday, pendingSteps, reminderMessage, STEP_LABEL, type EventInfo } from "@/lib/messages";
 
 /** Everyone who still has something to do, each with a personal reminder ready to paste in Teams. */
-export default function Reminders({ participants, drawn, event }: {
-  participants: AdminParticipant[]; drawn: boolean; event: EventInfo;
+export default function Reminders({ participants, drawn, giftsDue, event }: {
+  participants: AdminParticipant[]; drawn: boolean; giftsDue: boolean; event: EventInfo;
 }) {
   const toast = useToast();
   const [copied, setCopied] = useState<string | null>(null);
   const [manual, setManual] = useState<{ name: string; text: string } | null>(null);
 
   const pending = participants
-    .map((p) => ({ p, steps: pendingSteps(p, drawn) }))
+    .map((p) => ({ p, steps: pendingSteps(p, drawn, giftsDue) }))
     .filter((x) => x.steps.length > 0);
 
   if (!pending.length) {
