@@ -18,7 +18,7 @@ const DB_MESSAGES: Record<Exclude<SetupStatus["db"], "ok" | "skipped">, { title:
   },
   needs_update: {
     title: "Your database needs an update",
-    fix: "A new version added features. In Supabase open SQL Editor → New query and run each of these files from the repo that you haven't run yet, in order: supabase/migrations/0002_party.sql, then 0003_gift_bought.sql. They're safe to run again.",
+    fix: "A new version added features. In Supabase open SQL Editor → New query and run each of these files from the repo that you haven't run yet, in order: supabase/migrations/0002_party.sql, then 0003_gift_bought.sql, then 0004_budget_range.sql. They're safe to run again.",
   },
   bad_key: {
     title: "Supabase rejected the key",

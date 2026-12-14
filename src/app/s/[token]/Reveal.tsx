@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Match } from "@/lib/server/data";
+import type { Budget } from "@/lib/shopping";
 import { burstConfetti } from "@/components/confetti";
 import { playJingle, playShake, unlockAudio } from "@/lib/sound";
 import Holly from "@/components/Holly";
@@ -39,7 +40,7 @@ function GiftBox() {
 }
 
 export default function Reveal({ token, budget, drawn, initialMatch, onRevealed, onGiftChange }: {
-  token: string; budget: number; drawn: boolean; initialMatch: Match | null; onRevealed: () => void;
+  token: string; budget: Budget; drawn: boolean; initialMatch: Match | null; onRevealed: () => void;
   onGiftChange: (bought: boolean) => void;
 }) {
   const [match, setMatch] = useState<Match | null>(initialMatch);

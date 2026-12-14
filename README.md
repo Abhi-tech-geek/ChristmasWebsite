@@ -33,7 +33,7 @@
 
 - **No sign-ups.** People get a personal link on Teams, Slack or WhatsApp and that's it. No emails or phone numbers are collected.
 - **Fair and private draw.** Nobody gets themselves, there are no A↔B swaps, and even the organiser doesn't see who got whom.
-- **Wishlists that help.** Every wish comes with Amazon.in, Flipkart and Myntra search links capped at your ₹ budget.
+- **Wishlists that help.** Every wish comes with Amazon.in, Flipkart and Myntra search links filtered to your ₹ budget (or budget range).
 - **Free to run.** It fits comfortably in the free tiers of Supabase and Vercel.
 - **Corporate-network friendly.** No third-party scripts, fonts, CDNs or analytics.
 - **Privacy by design.** Names only (emails and phone numbers are refused), no participant accounts, and everything is **deleted automatically 30 days after the exchange**.
@@ -74,7 +74,7 @@
 - Falling snow and little sleigh-bell sounds on the big moments, each with an on/off switch (❄️ 🔔) remembered per device
 
 **For the organiser**
-- Password-protected admin with multiple events (name, ₹ budget, exchange date)
+- Password-protected admin with multiple events (name, ₹ budget, exchange date). The budget can be a single amount ("up to ₹1,000") or a **range** like ₹500 – ₹1,000, so nobody overspends or underspends
 - Add names in bulk, draw pairs in one click, regenerate or reset any time
 - **✉️ Copy message:** a ready-to-send Teams message with the person's link, budget and date (or copy just the link, or all links at once)
 - **📊 Progress dashboard:** % ready, the next step to take, and counts for opened link, wishlist, revealed, gifts ready, guesses and photos. **Who got whom stays hidden**, except in a password-protected danger zone.
@@ -96,7 +96,7 @@
 
 **New to this? Follow the [step-by-step setup guide](docs/SETUP_GUIDE.md)** ([Hinglish](docs/SETUP_GUIDE.hi.md)). No coding needed. In short:
 
-1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) then [`0002_party.sql`](supabase/migrations/0002_party.sql), then [`0003_gift_bought.sql`](supabase/migrations/0003_gift_bought.sql) in its **SQL Editor**. Updating an older install? Run the ones you haven't yet; `/admin` tells you if the database needs an update.
+1. **Database:** create a free [Supabase](https://supabase.com) project, then run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) then [`0002_party.sql`](supabase/migrations/0002_party.sql), then [`0003_gift_bought.sql`](supabase/migrations/0003_gift_bought.sql), then [`0004_budget_range.sql`](supabase/migrations/0004_budget_range.sql) in its **SQL Editor**. Updating an older install? Run the ones you haven't yet; `/admin` tells you if the database needs an update.
 2. **Website:** click **Deploy with Vercel** above and fill in four variables:
 
    | Variable | What to put |
@@ -144,7 +144,7 @@ The draw runs only on the server. A participant's page receives **only their own
 
 ### Database
 ```
-events          id, name, budget_inr, exchange_date, pairs_generated_at, santas_revealed_at
+events          id, name, budget_inr, budget_min_inr (optional), exchange_date, pairs_generated_at, santas_revealed_at
 participants    id, event_id, name, token_hash (SHA-256), token_encrypted (AES-256-GCM),
                 opened_at, revealed_at, wishlist_updated_at, guess_id, guessed_at
 wishlist_items  participant_id, position 0–4 (max 5), title, note, url (http/https only)

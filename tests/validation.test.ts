@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cleanText, isWellFormedToken, parseParticipantNames, safeUrl, validateEventInput, validateWishlist } from "../src/lib/validation";
-import { shoppingLinks } from "../src/lib/shopping";
+import { formatBudget, shoppingLinks, toBudget } from "../src/lib/shopping";
 
 describe("safeUrl", () => {
   it("accepts http and https", () => {
@@ -61,11 +61,38 @@ describe("misc validation", () => {
 
 describe("shoppingLinks", () => {
   it("builds budget-filtered store links", () => {
-    const [amazon, flipkart, myntra] = shoppingLinks("Coffee mug & coaster", 500);
+    const [amazon, flipkart, myntra] = shoppingLinks("Coffee mug & coaster", { min: 0, max: 500 });
     expect(amazon.href).toContain("amazon.in/s?k=Coffee%20mug%20%26%20coaster");
     expect(amazon.href).toContain(encodeURIComponent("p_36:100-50000"));
     expect(flipkart.href).toContain(encodeURIComponent("facets.price_range.to=500"));
     expect(myntra.href).toContain("myntra.com/coffee-mug-coaster");
     for (const l of [amazon, flipkart, myntra]) expect(l.href.startsWith("https://")).toBe(true);
+  });
+  it("uses the minimum when the budget is a range", () => {
+    const [amazon, flipkart] = shoppingLinks("Mug", { min: 500, max: 1000 });
+    expect(amazon.href).toContain(encodeURIComponent("p_36:50000-100000"));
+    expect(flipkart.href).toContain(encodeURIComponent("facets.price_range.from=500"));
+    expect(flipkart.href).toContain(encodeURIComponent("facets.price_range.to=1000"));
+  });
+});
+
+describe("budget range", () => {
+  it("formats a range or a single amount", () => {
+    expect(formatBudget(toBudget(1000, 500))).toBe("₹500 – ₹1,000");
+    expect(formatBudget(toBudget(1000, null))).toBe("₹1,000");
+    expect(formatBudget(toBudget(1000, 1000))).toBe("₹1,000"); // a bad minimum is ignored
+  });
+  it("validates the optional minimum", () => {
+    const base = { name: "Xmas", budget: "1000", date: "2099-12-24" };
+    const ok = (budgetMin: unknown) => validateEventInput({ ...base, budgetMin });
+    const min = (budgetMin: unknown) => { const r = ok(budgetMin); return r.ok ? r.value.budgetMinInr : "error"; };
+    expect(min("")).toBe(null);
+    expect(min(null)).toBe(null);
+    expect(min("0")).toBe(null);
+    expect(min("500")).toBe(500);
+    expect(ok("1000").ok).toBe(false);
+    expect(ok("1500").ok).toBe(false);
+    expect(ok("5.5").ok).toBe(false);
+    expect(ok("-1").ok).toBe(false);
   });
 });

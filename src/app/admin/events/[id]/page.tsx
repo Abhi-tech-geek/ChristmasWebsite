@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/server/auth";
 import { getEvent, getLeaderboard, listParticipantsForAdmin, listPhotos } from "@/lib/server/data";
-import { formatInr } from "@/lib/shopping";
+import { formatBudget, toBudget } from "@/lib/shopping";
 import { isUuid } from "@/lib/validation";
 import { MIN_PARTICIPANTS } from "@/lib/assignment";
 import { deletionDate } from "@/lib/privacy";
@@ -35,7 +35,7 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
   ]);
   const total = participants.length;
   const opened = participants.filter((p) => p.opened).length;
-  const eventInfo = { name: event.name, budget: event.budget_inr, date: event.exchange_date };
+  const eventInfo = { name: event.name, budget: toBudget(event.budget_inr, event.budget_min_inr), date: event.exchange_date };
 
   const enough = total >= MIN_PARTICIPANTS;
   const allSent = drawn && opened === total;
@@ -55,7 +55,7 @@ export default async function EventAdminPage({ params }: { params: Promise<{ id:
         <div className="eyebrow">Event</div>
         <h1>{event.name}</h1>
         <div className="chips">
-          <span className="pill glass gold">💰 {formatInr(event.budget_inr)}</span>
+          <span className="pill glass gold">💰 {formatBudget(eventInfo.budget)}</span>
           <span className="pill glass">📅 {event.exchange_date}</span>
           <Countdown date={event.exchange_date} />
           <span className="pill glass" title="Everything in this event (people, wishlists, pairs, guesses, photos) is deleted automatically 30 days after the exchange">

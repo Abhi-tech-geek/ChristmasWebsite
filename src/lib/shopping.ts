@@ -1,3 +1,15 @@
+/** A gift budget in whole rupees. `min` is 0 when there's no minimum ("up to max"). */
+export type Budget = { min: number; max: number };
+
+export function toBudget(maxInr: number, minInr?: number | null): Budget {
+  return { min: minInr && minInr > 0 && minInr < maxInr ? minInr : 0, max: maxInr };
+}
+
+/** "₹500 – ₹1,000" for a range, "₹1,000" otherwise. */
+export function formatBudget(b: Budget): string {
+  return b.min ? `${formatInr(b.min)} – ${formatInr(b.max)}` : formatInr(b.max);
+}
+
 export type ShopLink = { store: "Amazon.in" | "Flipkart" | "Myntra"; href: string; note?: string };
 
 /**
@@ -7,17 +19,18 @@ export type ShopLink = { store: "Amazon.in" | "Flipkart" | "Myntra"; href: strin
  *  - Flipkart:  `p[]=facets.price_range.from=Min&p[]=facets.price_range.to=<max>`
  *  - Myntra:    no URL price filter, so we sort by price, low to high.
  */
-export function shoppingLinks(query: string, budgetInr: number): ShopLink[] {
+export function shoppingLinks(query: string, budget: Budget): ShopLink[] {
   const q = query.trim().slice(0, 100);
   const enc = encodeURIComponent(q);
-  const maxPaise = Math.max(1, Math.round(budgetInr)) * 100;
+  const max = Math.max(1, Math.round(budget.max));
+  const min = budget.min > 0 && budget.min < max ? Math.round(budget.min) : 0;
 
-  const amazon = `https://www.amazon.in/s?k=${enc}&rh=${encodeURIComponent(`p_36:100-${maxPaise}`)}`;
+  const amazon = `https://www.amazon.in/s?k=${enc}&rh=${encodeURIComponent(`p_36:${min ? min * 100 : 100}-${max * 100}`)}`;
 
   const flipkart =
     `https://www.flipkart.com/search?q=${enc}` +
-    `&p%5B%5D=${encodeURIComponent("facets.price_range.from=Min")}` +
-    `&p%5B%5D=${encodeURIComponent(`facets.price_range.to=${Math.round(budgetInr)}`)}`;
+    `&p%5B%5D=${encodeURIComponent(`facets.price_range.from=${min || "Min"}`)}` +
+    `&p%5B%5D=${encodeURIComponent(`facets.price_range.to=${max}`)}`;
 
   const slug =
     q
@@ -103,13 +116,15 @@ const IDEAS: GiftIdea[] = [
 
 /**
  * Up to `perCategory` ideas for each category that fit the budget, priciest first
- * (nearest to the budget feels most generous). Ideas far below the budget are kept only
- * when a category would otherwise be empty. Categories with nothing affordable are left out.
+ * (nearest to the budget feels most generous). Ideas below the minimum (or, with no minimum,
+ * far below the maximum) are kept only when a category would otherwise have fewer than two.
+ * Categories with nothing affordable are left out.
  */
-export function giftIdeasByCategory(budgetInr: number, perCategory = 4): { category: GiftCategory; ideas: GiftIdea[] }[] {
+export function giftIdeasByCategory(budget: Budget, perCategory = 4): { category: GiftCategory; ideas: GiftIdea[] }[] {
+  const floor = budget.min > 0 ? budget.min : budget.max * 0.25;
   return GIFT_CATEGORIES.map((category) => {
-    const fits = IDEAS.filter((i) => i.category === category.id && i.price <= budgetInr).sort((a, b) => b.price - a.price);
-    const generous = fits.filter((i) => i.price >= budgetInr * 0.25);
+    const fits = IDEAS.filter((i) => i.category === category.id && i.price <= budget.max).sort((a, b) => b.price - a.price);
+    const generous = fits.filter((i) => i.price >= floor);
     return { category, ideas: (generous.length >= 2 ? generous : fits).slice(0, perCategory) };
   }).filter((c) => c.ideas.length > 0);
 }

@@ -54,6 +54,7 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
   const parsed = validateEventInput({
     name: formData.get("name"),
     budget: formData.get("budget"),
+    budgetMin: formData.get("budgetMin"),
     date: formData.get("date"),
   });
   if (!parsed.ok) return { ok: false, error: parsed.error };
@@ -66,6 +67,7 @@ export async function updateEventAction(eventId: string, _prev: ActionState, for
   const parsed = validateEventInput({
     name: formData.get("name"),
     budget: formData.get("budget"),
+    budgetMin: formData.get("budgetMin"),
     date: formData.get("date"),
   });
   if (!parsed.ok) return { ok: false, error: parsed.error };

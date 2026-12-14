@@ -16,6 +16,8 @@ Your site is online ([setup guide](SETUP_GUIDE.md)). Here's how to run a smooth 
 ### 1. Create the event
 Open `/admin`, log in and fill in **Create an event**: a name (e.g. *Team Secret Santa 2026*), the budget in ₹ and the exchange date. Everyone sees these, plus a countdown.
 
+> **Budget range:** fill in both boxes (e.g. **500** to **1000**) and everyone sees *₹500 – ₹1,000*, so nobody brings a ₹100 gift to a ₹1,000 swap or overspends. Leave **Min** empty for a simple "up to" budget. Store links and gift ideas follow the range.
+
 ### 2. Add everyone
 Paste names into **Add participants**, one per line (or separated by commas). Use names people will recognise, like "Priya S", if two people share a first name. **Names only:** the app refuses anything that looks like an email address or phone number, because it never needs contact details.
 

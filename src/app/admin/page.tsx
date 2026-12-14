@@ -7,7 +7,7 @@ import SetupChecklist from "./SetupChecklist";
 import { listEvents, purgeExpiredEvents } from "@/lib/server/data";
 import { deletionDate } from "@/lib/privacy";
 import { formatExchangeDate } from "@/lib/messages";
-import { formatInr } from "@/lib/shopping";
+import { formatBudget, toBudget } from "@/lib/shopping";
 import Holly from "@/components/Holly";
 import LoginForm from "./LoginForm";
 import EventForm from "./EventForm";
@@ -74,7 +74,7 @@ export default async function AdminPage() {
                     </span>
                   </div>
                   <div className="muted small" style={{ marginTop: 4 }}>
-                    💰 {formatInr(e.budget_inr)} · 📅 {e.exchange_date} · 👥 {e.participant_count} participant{e.participant_count === 1 ? "" : "s"}
+                    💰 {formatBudget(toBudget(e.budget_inr, e.budget_min_inr))} · 📅 {e.exchange_date} · 👥 {e.participant_count} participant{e.participant_count === 1 ? "" : "s"}
                   </div>
                   <div className="muted small">🗑️ Auto-deletes on {formatExchangeDate(deletionDate(e.exchange_date))}</div>
                 </Link>

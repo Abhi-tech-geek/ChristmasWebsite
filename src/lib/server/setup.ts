@@ -26,12 +26,16 @@ export async function getSetupStatus(): Promise<SetupStatus> {
       console.error("setup check:", code, http, error?.message);
     }
     if (status === "ok") {
-      // Later migrations (0002, 0003) add columns: an older database is reachable but needs updating.
-      const { error: newer } = await db().from("assignments").select("gift_bought_at").limit(1);
-      const { error: party } = await db().from("gift_photos").select("id").limit(1);
-      if (newer || party) {
+      // Later migrations (0002-0004) add tables and columns: an older database is reachable but needs updating.
+      const checks = await Promise.all([
+        db().from("gift_photos").select("id").limit(1),
+        db().from("assignments").select("gift_bought_at").limit(1),
+        db().from("events").select("budget_min_inr").limit(1),
+      ]);
+      const missing = checks.find((c) => c.error)?.error;
+      if (missing) {
         status = "needs_update";
-        console.error("setup check: database needs update:", newer?.message ?? party?.message);
+        console.error("setup check: database needs update:", missing.message);
       }
     }
   } catch (e) {

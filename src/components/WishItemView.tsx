@@ -1,8 +1,8 @@
 import type { WishlistItem } from "@/lib/server/data";
-import { shoppingLinks } from "@/lib/shopping";
+import { shoppingLinks, type Budget } from "@/lib/shopping";
 import { safeUrl } from "@/lib/validation";
 
-export function ShopChips({ query, budget }: { query: string; budget: number }) {
+export function ShopChips({ query, budget }: { query: string; budget: Budget }) {
   return (
     <div className="shops" aria-label={`Search for ${query} in stores`}>
       {shoppingLinks(query, budget).map((s) => (
@@ -17,7 +17,7 @@ export function ShopChips({ query, budget }: { query: string; budget: number }) 
 }
 
 /** Renders one wishlist item. Links are re-validated before rendering (http/https only). */
-export default function WishItemView({ item, index, budget }: { item: WishlistItem; index: number; budget?: number }) {
+export default function WishItemView({ item, index, budget }: { item: WishlistItem; index: number; budget?: Budget }) {
   const url = item.url ? safeUrl(item.url) : null;
   let host = "";
   if (url) {

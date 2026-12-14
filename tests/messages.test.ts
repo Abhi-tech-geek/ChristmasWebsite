@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { daysUntil, formatExchangeDate, inviteMessage, pendingSteps, reminderMessage } from "../src/lib/messages";
 
-const event = { name: "Team Santa 2026", budget: 1500, date: "2026-12-24" };
+const event = { name: "Team Santa 2026", budget: { min: 0, max: 1500 }, date: "2026-12-24" };
 const link = "https://example.test/s/abc";
 
 describe("dates", () => {
@@ -21,6 +21,7 @@ describe("inviteMessage", () => {
     expect(msg).toContain("Hi Rahul Sharma!");
     expect(msg).toContain(link);
     expect(msg).toContain("₹1,500");
+    expect(inviteMessage("Rahul", link, { ...event, budget: { min: 500, max: 1500 } }, true, "2026-12-13")).toContain("Budget: ₹500 – ₹1,500");
     expect(msg).toContain("(11 days to go)");
     expect(msg).toContain("see who you're gifting");
   });

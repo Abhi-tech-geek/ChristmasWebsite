@@ -1,10 +1,11 @@
 /** Ready-to-paste messages the organiser sends on Teams. Pure, so it is unit-tested. */
 
-export type EventInfo = { name: string; budget: number; date: string };
+import { formatBudget, type Budget } from "./shopping";
+
+export type EventInfo = { name: string; budget: Budget; date: string };
 export type Progress = { opened: boolean; revealed: boolean; wishlistFilled: boolean; giftBought?: boolean };
 export type PendingStep = "open" | "reveal" | "wishlist" | "gift";
 
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** "Thu, 24 Dec" from "2026-12-24", independent of the viewer's time zone. */
 export function formatExchangeDate(date: string): string {
@@ -50,7 +51,7 @@ export function inviteMessage(name: string, link: string, event: EventInfo, draw
       : "Open your personal link to add your wishlist. You'll see who you're gifting once names are drawn:",
     link,
     "",
-    `💰 Budget: ${inr(event.budget)}`,
+    `💰 Budget: ${formatBudget(event.budget)}`,
     whenLine(event, today),
     "",
     "This link is just for you, so please don't share it. 🤫",

@@ -13,6 +13,7 @@ export type EventRow = {
   id: string;
   name: string;
   budget_inr: number;
+  budget_min_inr: number | null;
   exchange_date: string;
   pairs_generated_at: string | null;
   santas_revealed_at: string | null;
@@ -63,20 +64,22 @@ export async function getEvent(eventId: string): Promise<EventRow | null> {
   return data;
 }
 
-export async function createEvent(input: { name: string; budgetInr: number; exchangeDate: string }): Promise<string> {
+type EventInput = { name: string; budgetInr: number; budgetMinInr: number | null; exchangeDate: string };
+
+export async function createEvent(input: EventInput): Promise<string> {
   const { data, error } = await db()
     .from("events")
-    .insert({ name: input.name, budget_inr: input.budgetInr, exchange_date: input.exchangeDate })
+    .insert({ name: input.name, budget_inr: input.budgetInr, budget_min_inr: input.budgetMinInr, exchange_date: input.exchangeDate })
     .select("id")
     .single();
   fail(error, "createEvent");
   return data!.id;
 }
 
-export async function updateEvent(eventId: string, input: { name: string; budgetInr: number; exchangeDate: string }) {
+export async function updateEvent(eventId: string, input: EventInput) {
   const { error } = await db()
     .from("events")
-    .update({ name: input.name, budget_inr: input.budgetInr, exchange_date: input.exchangeDate })
+    .update({ name: input.name, budget_inr: input.budgetInr, budget_min_inr: input.budgetMinInr, exchange_date: input.exchangeDate })
     .eq("id", eventId);
   fail(error, "updateEvent");
 }
@@ -210,7 +213,7 @@ export type ParticipantView = {
   id: string;
   eventId: string;
   name: string;
-  event: Pick<EventRow, "name" | "budget_inr" | "exchange_date" | "pairs_generated_at" | "santas_revealed_at">;
+  event: Pick<EventRow, "name" | "budget_inr" | "budget_min_inr" | "exchange_date" | "pairs_generated_at" | "santas_revealed_at">;
   revealed: boolean;
   guessId: string | null;
   wishlist: WishlistItem[];
@@ -219,7 +222,7 @@ export type ParticipantView = {
 export async function findParticipantByToken(token: string): Promise<ParticipantView | null> {
   const { data, error } = await db()
     .from("participants")
-    .select("id, event_id, name, revealed_at, guess_id, events(name, budget_inr, exchange_date, pairs_generated_at, santas_revealed_at), wishlist_items(title, note, url, position)")
+    .select("id, event_id, name, revealed_at, guess_id, events(name, budget_inr, budget_min_inr, exchange_date, pairs_generated_at, santas_revealed_at), wishlist_items(title, note, url, position)")
     .eq("token_hash", hashToken(token))
     .maybeSingle();
   fail(error, "findParticipantByToken");

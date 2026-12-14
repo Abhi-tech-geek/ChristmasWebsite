@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { formatInr, giftIdeasByCategory } from "@/lib/shopping";
+import { formatBudget, formatInr, giftIdeasByCategory, type Budget } from "@/lib/shopping";
 import { ShopChips } from "./WishItemView";
 
 /** Gift ideas that fit the budget, grouped into categories the Santa can flip through. */
-export default function GiftIdeas({ budget }: { budget: number }) {
+export default function GiftIdeas({ budget }: { budget: Budget }) {
   const groups = giftIdeasByCategory(budget);
   const [active, setActive] = useState(groups[0]?.category.id ?? "");
   if (!groups.length) return null;
@@ -35,7 +35,7 @@ export default function GiftIdeas({ budget }: { budget: number }) {
         ))}
       </ul>
       <p className="muted small" style={{ margin: "8px 0 0" }}>
-        Prices are rough guides. Store links only show items within {formatInr(budget)} where the store allows it.
+        Prices are rough guides. Store links only show items within {formatBudget(budget)} where the store allows it.
       </p>
     </div>
   );

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import type { Match, WishlistItem } from "@/lib/server/data";
+import type { Budget } from "@/lib/shopping";
 import { markOpenedAction } from "./actions";
 import WishlistEditor from "./WishlistEditor";
 import Reveal from "./Reveal";
 
 type Props = {
   token: string;
-  budget: number;
+  budget: Budget;
   drawn: boolean;
   initialWishlist: WishlistItem[];
   initialMatch: Match | null;

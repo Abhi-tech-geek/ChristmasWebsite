@@ -77,13 +77,27 @@ export function validateWishlist(input: unknown): ValidationResult<WishlistItemI
 export function validateEventInput(input: {
   name: unknown;
   budget: unknown;
+  budgetMin?: unknown;
   date: unknown;
-}): ValidationResult<{ name: string; budgetInr: number; exchangeDate: string }> {
+}): ValidationResult<{ name: string; budgetInr: number; budgetMinInr: number | null; exchangeDate: string }> {
   const name = cleanText(input.name, LIMITS.eventName);
   if (!name) return { ok: false, error: "Event name is required." };
   const budgetInr = Number(input.budget);
   if (!Number.isInteger(budgetInr) || budgetInr < 1 || budgetInr > 1_000_000) {
     return { ok: false, error: "Budget must be a whole number of rupees between 1 and 10,00,000." };
+  }
+  // Optional minimum: empty means "up to" the maximum.
+  const rawMin = typeof input.budgetMin === "string" ? input.budgetMin.trim() : input.budgetMin ?? "";
+  let budgetMinInr: number | null = null;
+  if (rawMin !== "" && rawMin !== null) {
+    budgetMinInr = Number(rawMin);
+    if (!Number.isInteger(budgetMinInr) || budgetMinInr < 0) {
+      return { ok: false, error: "Minimum budget must be a whole number of rupees (or leave it empty)." };
+    }
+    if (budgetMinInr === 0) budgetMinInr = null;
+    else if (budgetMinInr >= budgetInr) {
+      return { ok: false, error: "The minimum budget must be less than the maximum (for example ₹500 to ₹1,000)." };
+    }
   }
   const date = typeof input.date === "string" ? input.date : "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + "T00:00:00Z"))) {
@@ -92,7 +106,7 @@ export function validateEventInput(input: {
   if (isPastRetention(date, utcToday())) {
     return { ok: false, error: `That date is more than ${RETENTION_DAYS} days ago. Events are deleted ${RETENTION_DAYS} days after the exchange, so pick a later date.` };
   }
-  return { ok: true, value: { name, budgetInr, exchangeDate: date } };
+  return { ok: true, value: { name, budgetInr, budgetMinInr, exchangeDate: date } };
 }
 
 /** Accepts one name or many separated by newlines/commas. */

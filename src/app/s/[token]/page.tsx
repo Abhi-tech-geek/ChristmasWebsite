@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { authenticateToken } from "@/lib/server/participantAuth";
 import { getLeaderboard, getMatch, getMySanta, listGuessOptions, listPhotos } from "@/lib/server/data";
-import { formatInr } from "@/lib/shopping";
+import { formatBudget, toBudget } from "@/lib/shopping";
 import PrivacyNote from "@/components/PrivacyNote";
 import Countdown from "@/components/Countdown";
 import ParticipantApp from "./ParticipantApp";
@@ -30,6 +30,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
   const p = auth.participant;
   const drawn = !!p.event.pairs_generated_at;
   const party = drawn && !!p.event.santas_revealed_at;
+  const budget = toBudget(p.event.budget_inr, p.event.budget_min_inr);
   const [match, options, santa, leaderboard, photos] = await Promise.all([
     p.revealed ? getMatch(p.id) : null,
     drawn ? listGuessOptions(p.eventId, p.id) : [],
@@ -50,7 +51,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
         <h1>Ho ho ho, {p.name}!</h1>
         <p className="sub">Your Secret Santa adventure starts here.</p>
         <div className="chips">
-          <span className="pill glass gold">💰 Budget {formatInr(p.event.budget_inr)}</span>
+          <span className="pill glass gold">💰 Budget {formatBudget(budget)}</span>
           <span className="pill glass">📅 {date}</span>
           <Countdown date={p.event.exchange_date} />
         </div>
@@ -68,7 +69,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ to
       {party && <PhotoWall token={token} participantId={p.id} initialPhotos={photos} />}
       <ParticipantApp
         token={token}
-        budget={p.event.budget_inr}
+        budget={budget}
         drawn={drawn}
         initialWishlist={p.wishlist}
         initialMatch={match}
