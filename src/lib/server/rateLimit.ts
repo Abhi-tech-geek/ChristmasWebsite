@@ -24,8 +24,8 @@ export const BUCKETS = {
   adminLoginGlobal: { name: "admin-login-global", limit: 50, windowSeconds: 60 * 60 },
   /** Gift photo uploads, per participant (offices often share one IP). */
   photoUpload: { name: "photo-upload", limit: 10, windowSeconds: 60 * 60 },
-  /** Old-event cleanup runs, globally. It is harmless to trigger, so this only stops hammering. */
-  cleanup: { name: "cleanup", limit: 12, windowSeconds: 60 * 60 },
+  /** Old-event cleanup runs, per IP (a shared bucket would let outsiders block the daily job). */
+  cleanup: { name: "cleanup-ip", limit: 12, windowSeconds: 60 * 60 },
 } satisfies Record<string, Bucket>;
 
 /**

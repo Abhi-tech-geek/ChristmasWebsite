@@ -156,7 +156,7 @@ Draws, resets, wishlist saves and guesses each run as a single Postgres function
 | Admin session | HMAC-signed `__Host-` cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, valid 8 hours. Password checks are constant-time. |
 | Input | Text is sanitised and length-capped. Links must be http(s), checked in the app, the database and at render, and open with `rel="noopener noreferrer"`. |
 | Headers | Nonce-based CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS, `no-store` on private pages. |
-| Privacy | Stores names only, never emails or phone numbers (they're refused). Everything in an event is **deleted 30 days after the exchange** by a daily job (`/api/cleanup`, scheduled in `vercel.json`), and links stop working from that day even before it runs. Each participant page explains what's stored and who sees it. `noindex` meta, `X-Robots-Tag` and a disallow-all `robots.txt`. No analytics. Link previews (e.g. Teams unfurling) don't count as "opened". |
+| Privacy | Stores names only, never emails or phone numbers (they're refused). Everything in an event is **deleted 30 days after the exchange** by a daily job (`/api/cleanup`, scheduled in `vercel.json`; rate limited per IP, and an optional `CRON_SECRET` env var lets Vercel's own call skip the limit), and links stop working from that day even before it runs. Each participant page explains what's stored and who sees it. `noindex` meta, `X-Robots-Tag` and a disallow-all `robots.txt`. No analytics. Link previews (e.g. Teams unfurling) don't count as "opened". |
 
 Found a problem? See [SECURITY.md](SECURITY.md).
 
